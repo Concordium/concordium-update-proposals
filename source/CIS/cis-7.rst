@@ -37,26 +37,17 @@ Introduction
 ============
 
 Protocol-level tokens (PLTs) provide chain-native support for tokens (other than CCD) without depending on smart contracts for the implementation.
-Each PLT is governed by a Token Module, which manages the token's lifecycle, including creation, transfer, minting, and burning of tokens.
-There may be a single Token Module that manages all PLTs, or there may be multiple Token Modules, each managing one or more PLTs.
-
-The Token Module defines a number of interfaces for interaction with PLTs.
-At each interface, data is exchanged in Concise Binary Object Representation (CBOR) format.
-The CBOR format is defined in :rfc:`8949`.
-This document defines schemas for the data exchanged at each interface, token including initialization parameters, transactions, events, reject reasons, token module state, account state, and lock state.
-
-The Token Module interacts with the state of the chain through the Token Kernel, which provides basic operations for updating account balances and state, as well as generating events.
-This document does not specify the behavior or interface of the Token Kernel.
+This document specifies PLT behavior and the schemas for Concise Binary Object Representation (CBOR) data exchanged through PLT interfaces. The CBOR format is defined in :rfc:`8949`.
 
 P9 and P10 support token-scoped updates and governance-account authorization. P11 adds unscoped updates, administrative roles, metadata updates, and locks.
 
-The outside world interacts with the Token Module through transactions and queries.
+Clients interact with PLTs through transactions and queries.
 This document does not specify the serialization format of transactions, or the `API for querying the node <https://docs.concordium.com/concordium-grpc-api/>`_.
 The CreatePLT chain update transaction carries CBOR-encoded :ref:`initialization parameters<CIS-7-InitializationParameters>`.
 The TokenUpdate account transaction carries a CBOR-encoded :ref:`list of transaction operations<CIS-7-Transactions>`.
 The GetTokenInfo gRPC query returns the CBOR-encoded :ref:`Token Module state<CIS-7-TokenModuleState>`.
 The GetAccountInfo gRPC query returns the CBOR-encoded :ref:`token account state<CIS-7-AccountState>`.
-The GetBlockTransactionEvents and GetBlockItemStatus gRPC queries return :ref:`events<CIS-7-TokenModuleEvents>` and :ref:`reject reasons<CIS-7-RejectReasons>` for TokenUpdate transactions, including CBOR-encoded details from the Token Module where applicable.
+The GetBlockTransactionEvents and GetBlockItemStatus gRPC queries return :ref:`events<CIS-7-TokenModuleEvents>` and :ref:`reject reasons<CIS-7-RejectReasons>` for TokenUpdate transactions, including CBOR-encoded details where applicable.
 
 Terminology and Conventions
 ---------------------------
@@ -70,9 +61,9 @@ Example data values are presented in CBOR diagnostic notation as described in :r
 Specification
 =============
 
-Except as otherwise specified, the Token Module MUST accept data in preferred serialization as defined in :rfc:`8949`.
-The Token Module SHOULD accept well-formed CBOR data that is not in preferred serialization, but conforms to the required schema.
-The Token Module MUST produce data in preferred serialization, and SHOULD produce data in Deterministically Encoded CBOR.
+Except as otherwise specified, PLT interfaces accept data in preferred serialization as defined in :rfc:`8949`.
+They SHOULD accept well-formed CBOR data that is not in preferred serialization, but conforms to the required schema.
+They MUST return data in preferred serialization, and SHOULD return data in Deterministically Encoded CBOR.
 
 
 Common Types
@@ -106,13 +97,13 @@ Token Module Hash
 
     token-module-hash = sha256-hash
 
-A Token Module Hash identifies a particular implementation of a Token Module.
+A Token Module Hash identifies a particular implementation of PLT behavior.
 It should be a 32-byte SHA256 hash.
 
-The Token Module Hash is used to identify the Token Module implementation in transactions, events and queries.
+The Token Module Hash is used in transactions, events and queries.
 It is not typically encoded in CBOR.
 
-Protocol version 9 introduces a single Token Module implementation, referred to as TokenModuleV0, which is identified by the Token Module Hash ``5c5c2645db84a7026d78f2501740f60a8ccb8fae5c166dc2428077fd9a699a4a``.
+Protocol version 9 introduces the implementation ``TokenModuleV0``, identified by the Token Module Hash ``5c5c2645db84a7026d78f2501740f60a8ccb8fae5c166dc2428077fd9a699a4a``.
 
 .. _CIS-7-TokenDecimals:
 
@@ -308,10 +299,10 @@ Initialization Parameters
 
 The initialization parameters are used when creating a new PLT instance.
 They are included as part of the CreatePLT chain update transaction.
-They are passed to the Token Module to initialize the state.
+They define the initial state of the token.
 Note that the CreatePLT chain update includes additional parameters that are separate from the initialization parameters: the :ref:`CIS-7-TokenID`, the :ref:`CIS-7-TokenModuleHash`, and the :ref:`CIS-7-TokenDecimals`.
 
-The format and semantics of the initialization parameters may differ between Token Module implementations.
+The format and semantics of the initialization parameters may depend on the Token Module Hash.
 The initializations parameters for a conforming implementation MUST be represented as a CBOR map conforming to the following schema:
 ::
 
@@ -468,7 +459,7 @@ Transactions
 
 A scoped Token Update transaction identifies a PLT by its Token ID and carries a CBOR-encoded payload that consists of a list of token operations (``token-update-transaction``).
 P11 also supports unscoped updates, which carry Token IDs inside individual operations and can include lock operations.
-The Token Module MUST execute the token operations in sequence.
+Token operations MUST execute in list order.
 If any of the token operations fails, the entire transaction SHOULD fail with the reject reason indicating the cause of failure of the first failing operation.
 Energy fees SHOULD be charged for each operation up to and including the first failing operation.
 
@@ -492,15 +483,13 @@ Scoped operations
         / token-role-update
         / token-metadata-update
 
-The token operations presented here are those implemented by TokenModuleV0.
-Different Token Module implementations may implement a different set of operations.
-However, the payload MUST always consist of a CBOR list of token operations.
+The operation set shown here applies to ``TokenModuleV0``. The supported set may vary with the Token Module Hash, but the payload MUST always consist of a CBOR list of token operations.
 Each token operation MUST consist of a map with a single key that identifies the operation type.
 
-The semantics of each token operation SHOULD be the same across all Token Modules which implements it.
+Each token operation SHOULD have the same semantics across implementations.
 In particular, implementations MUST conform to the schema for the token operations defined in this document.
 An implementation MUST NOT use the operation types defined in this document for any other operation than those defined below.
-In P9 and P10, the P11 role and metadata operations are not supported. They yield module ``deserializationFailure`` without an operation index, even if they decode successfully.
+In P9 and P10, the P11 role and metadata operations are not supported. They yield the Token Module Reject Reason ``deserializationFailure`` without an operation index, even if they decode successfully.
 
 ``transfer``
 ^^^^^^^^^^^^
@@ -679,7 +668,7 @@ If multiple conditions apply, the reject reason can indicate any of them.
 Role updates require ``updateAdminRoles`` and an existing target account, otherwise failing with ``operationNotPermitted`` or ``addressNotFound``, respectively.
 Assigning or revoking a role for a disabled feature fails with ``unsupportedOperation``.
 A sender cannot revoke its own ``updateAdminRoles`` role, even through an account alias (``operationNotPermitted``).
-Assigning roles already held or revoking roles not held is a no-op on role state. Successful operations still emit the corresponding module event.
+Assigning roles already held or revoking roles not held is a no-op on role state. Successful operations still emit the corresponding Token Module Event.
 
 ``updateMetadata`` (P11)
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -821,8 +810,7 @@ The LockDestroyed event records the deleted lock ID. Explicit cancellation emits
 Token Module Events
 -------------------
 
-The Token Module may emit Token Module Events as a consequence of transaction execution.
-These events are in addition to the `Protocol Events`, and the semantics is dependent on the Token Module implementation.
+Transaction execution may emit Token Module Events in addition to `Protocol Events`.
 
 Each Token Module Event identifies the PLT by its Token ID.
 Each Token Module Event type is designated by a ``TokenEventType``, which is a UTF-8 encoded string of at most 255 bytes.
@@ -899,14 +887,12 @@ This event contains the replacement metadata reference directly::
     update-metadata-event = metadata-url
 
 Protocol Reject Reasons
---------------
+-----------------------
 
-The Token Module may reject a transaction for various reasons.
-When the Token Module rejects a transaction, it produces a ``TokenUpdateTransactionFailed`` reject reason that includes the Token ID, the reject reason type (a UTF-8 encoded string of at most 255 bytes), and optionally CBOR-encoded reject reason details.
-A TokenUpdate transaction may also be rejected for a reason outside of the control of the Token Module.
-In particular, ``NonExistentTokenId``, which carries the unresolved Token ID, and ``OutOfEnergy`` are possible.
+``TokenUpdateTransactionFailed`` carries the Token ID, a :ref:`Token Module Reject Reason<CIS-7-RejectReasons>` type (a UTF-8 encoded string of at most 255 bytes), and optional CBOR-encoded details.
+Other protocol reject reasons include ``NonExistentTokenId``, which carries the unresolved Token ID, and ``OutOfEnergy``.
 
-Lock operations also reuse module ``tokenBalanceInsufficient`` and ``deserializationFailure`` for balance and decimal mismatches, respectively. A lock send blocked by pause or token list restrictions reuses module ``operationNotPermitted``.
+Lock operations also reuse the Token Module Reject Reasons ``tokenBalanceInsufficient`` and ``deserializationFailure`` for balance and decimal mismatches, respectively. A lock send blocked by pause or token list restrictions reuses module ``operationNotPermitted``.
 
 ``NonExistentLockId`` (P11)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1014,8 +1000,8 @@ See :ref:`CIS-7-Transactions` for when the check occurs.
 ^^^^^^^^^^^^^^^^^^^^^^^^
 ::
 
-    ; "unsupportedOperation": the operation is not supported by the token module.
-    ; This may be because the operation is not implemented by the module, or because the
+    ; "unsupportedOperation": the token does not support the operation.
+    ; This may be because the operation is not implemented, or because the
     ; token is not configured to support the operation. If the operation is not authorized
     ; (i.e. the particular participants do not have the authority to perform the operation)
     ; then the reject reason is "operationNotPermitted" instead.
@@ -1066,11 +1052,9 @@ See :ref:`CIS-7-Transactions` for when the check occurs.
 Token Module State
 ------------------
 
-The Token Module state is a representation of the global state of a PLT, which is maintained by the Token Module.
-It is returned as part of a `GetTokenInfo` query.
-The Token Module state does not include state that is managed by the Token Kernel, such as the Token ID and global supply.
-It also does not (typically) include account-specific state, which is returned as part of `GetAccountInfo` instead.
-The Token Module state is represented as a CBOR map conforming to the following schema:
+The `GetTokenInfo` query returns Token Module State as a CBOR map. The map excludes the Token ID and global supply, which are returned separately.
+It does not typically include account-specific state, which is returned as part of `GetAccountInfo` instead.
+The map conforms to the following schema:
 
 ::
 
@@ -1097,18 +1081,14 @@ The Token Module state is represented as a CBOR map conforming to the following 
     }
 
 All fields are optional.
-It is RECOMMENDED that Token Modules provide the ``name`` and ``metadata`` fields.
-The structure supports additional fields for future extensibility.
-
-A Token Module MAY include non-standard fields (i.e. any fields that are not defined by a standard, and are specific to the module implementation).
-These non-standard fields SHOULD be prefixed with an underscore ("_") to distinguish them as such.
-For example, a Token Module may include a field ``"_customField"`` with a value that is specific to the module implementation.
-The semantics of such non-standard fields are not defined by this specification, and are specific to the module implementation.
+Providing the ``name`` and ``metadata`` fields is RECOMMENDED.
+The map MAY include non-standard fields whose semantics are implementation-specific.
+These non-standard fields SHOULD be prefixed with an underscore ("_"), for example ``"_customField"``.
 
 The fields :ref:`name<CIS-7-name>`, :ref:`metadata<CIS-7-metadata>`, :ref:`governanceAccount<CIS-7-governanceAccount>`, :ref:`allowList<CIS-7-allowList>`, :ref:`denyList<CIS-7-denyList>`, :ref:`mintable<CIS-7-mintable>`, and :ref:`burnable<CIS-7-burnable>` have the same semantics as in ``token-initialization-parameters``.
 
 ``paused``
-^^^^^^^^^
+^^^^^^^^^^
 
 Whether the token is currently paused.
 When the token is paused, any transaction that includes a balance-changing operation (such as a transfer, mint, or burn) MUST fail.
@@ -1119,7 +1099,7 @@ Other operations (such as adding or removing accounts from the allow or deny lis
 Account State
 -------------
 
-The account state represents account-specific information that is maintained by the Token Module.
+Account state describes a particular account's state for a PLT.
 It is returned as part of a `GetAccountInfo` query.
 The account state does not include the Token ID and total account balance, which are returned separately from the CBOR state.
 Total balance includes both available and locked tokens.
@@ -1146,9 +1126,7 @@ It is represented as a CBOR map conforming to the following schema:
     }
 
 All fields are optional.
-The structure supports additional fields for future extensibility.
-
-A Token Module MAY include non-standard fields (i.e. any fields that are not defined by a standard, and are specific to the module implementation).
+The map MAY include non-standard fields whose semantics are implementation-specific.
 These non-standard fields SHOULD be prefixed with an underscore ("_") to distinguish them as such.
 
 
