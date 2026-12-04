@@ -31,6 +31,7 @@ In particular, the interface defines the following:
 - Reject reasons
 - Token module state
 - Account state
+- Lock state (protocol version 11)
 
 Introduction
 ============
@@ -42,10 +43,12 @@ There may be a single Token Module that manages all PLTs, or there may be multip
 The Token Module defines a number of interfaces for interaction with PLTs.
 At each interface, data is exchanged in Concise Binary Object Representation (CBOR) format.
 The CBOR format is defined in :rfc:`8949`.
-This document defines schemas for the data exchanged at each interface, including initialization parameters, transactions, events, reject reasons, token module state, and account state.
+This document defines schemas for the data exchanged at each interface, token including initialization parameters, transactions, events, reject reasons, token module state, account state, and lock state.
 
 The Token Module interacts with the state of the chain through the Token Kernel, which provides basic operations for updating account balances and state, as well as generating events.
 This document does not specify the behavior or interface of the Token Kernel.
+
+P9 and P10 support token-scoped updates and governance-account authorization. P11 adds unscoped updates, administrative roles, metadata updates, and locks.
 
 The outside world interacts with the Token Module through transactions and queries.
 This document does not specify the serialization format of transactions, or the `API for querying the node <https://docs.concordium.com/concordium-grpc-api/>`_.
@@ -53,7 +56,7 @@ The CreatePLT chain update transaction carries CBOR-encoded :ref:`initialization
 The TokenUpdate account transaction carries a CBOR-encoded :ref:`list of transaction operations<CIS-7-Transactions>`.
 The GetTokenInfo gRPC query returns the CBOR-encoded :ref:`Token Module state<CIS-7-TokenModuleState>`.
 The GetAccountInfo gRPC query returns the CBOR-encoded :ref:`token account state<CIS-7-AccountState>`.
-The GetBlockTransactionEvents and GetBlockItemStatus gRPC queries return CBOR-encoded :ref:`events<CIS-7-TokenModuleEvents>` and :ref:`reject reasons<CIS-7-RejectReasons>` for TokenUpdate transactions.
+The GetBlockTransactionEvents and GetBlockItemStatus gRPC queries return :ref:`events<CIS-7-TokenModuleEvents>` and :ref:`reject reasons<CIS-7-RejectReasons>` for TokenUpdate transactions, including CBOR-encoded details from the Token Module where applicable.
 
 Terminology and Conventions
 ---------------------------
@@ -254,6 +257,50 @@ Metadata URL
 A ``metadata-url`` encodes a URL that identifies metadata, together with an optional sha256 checksum of the contents of the metadata.
 When the ``checksumSha256`` field is present, tools SHOULD confirm that the computed sha256 hash of the data retrieved from the URL specified by the ``url`` field matches the contents of the ``checksumSha256`` field.
 
+Lock ID and configuration (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A lock ID is the creating account's index, the creating transaction's sequence number, and the zero-based order among locks created in that transaction::
+
+    lock-id = #6.40920([account-index: uint, sequence-number: uint, creation-order: uint])
+
+Creation uses a single-key map selecting the ``simpleV0`` variant::
+
+    lock-create-config = { "simpleV0": {
+        "recipients": lock-recipients,
+        "holders": [ + tagged-account-address ],
+        "expiry": epoch-time,
+        "roles": [ * { "account": tagged-account-address, "roles": [ + explicit-capability ] } ],
+        "tokens": [ + token-id ],
+        ? "metadata": bytes
+    } }
+    lock-recipients = "any" / [ * tagged-account-address ]
+    explicit-capability = "release" / "send" / "cancel"
+
+``expiry`` is tag 1 around unsigned Unix seconds. An empty recipient list allows no recipients; ``"any"`` allows any recipient that satisfies the token's transfer restrictions.
+Metadata is opaque bytes, preserved without checking whether they contain valid CBOR.
+
+.. _CIS-7-LockConfiguration:
+
+Lock output configuration (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Events and queries use a separate flat output map::
+
+    lock-config = {
+        "version": 0,
+        "variant": "simpleV0",
+        "recipients": lock-recipients,
+        "holders": [ + tagged-account-address ],
+        "expiry": epoch-time,
+        "roles": [ * { "account": tagged-account-address, "roles": [ + lock-capability ] } ],
+        "tokens": [ + token-id ],
+        ? "metadata": bytes
+    }
+    lock-capability = "fund" / explicit-capability
+
+Output uses canonical account addresses and registered Token IDs. It reports effective capabilities per account, combining explicit assignments with implicit ``fund`` for each holder. Being a recipient alone confers no capability.
+
 .. _CIS-7-InitializationParameters:
 
 Initialization Parameters
@@ -316,12 +363,9 @@ A URL pointing to the token metadata JSON object, and optionally a hash of the m
 ``governanceAccount``
 ^^^^^^^^^^^^^^^^^^^^^
 
-The singular *governance account* that is permitted to perform mint, burn, pause, and list-update governance operations, if they are enabled for the token.
-A PLT with a governance account MUST NOT allow accounts other than the governance account to perform token-governance operations.
-The :ref:`token module state <CIS-7-TokenModuleState>` MUST indicate the governance account, if it exists.
-
-Token Modules may implement different access control mechanisms (such as role-based access control) that permit different accounts to perform token-governance operations.
-Such mechanisms are not specified in the current standard, but may be incompatible with having a singular governance account as defined above.
+In P9 and P10, the governance account is the only account authorized to administer the token.
+From P11, it identifies the legal entity behind the token; administrative authority comes from :ref:`role assignments<CIS-7-Authorization>`, not from this identity.
+The :ref:`token module state<CIS-7-TokenModuleState>` MUST indicate the governance account, if it exists.
 
 .. _CIS-7-allowList:
 
@@ -375,6 +419,7 @@ If the value is not specified, the PLT MUST NOT enforce a deny list.
 ^^^^^^^^^^^^^^^^^
 
 The initial supply of the PLT that is minted when the token is created.
+The initial supply is minted to the governance account.
 If this is not specified, no initial supply is minted.
 
 .. _CIS-7-mintable:
@@ -391,19 +436,48 @@ Whether the PLT supports the ``mint`` transaction operation.
 
 Whether the PLT supports the ``burn`` transaction operation.
 
+.. _CIS-7-Authorization:
+
+Administrative Authorization
+----------------------------
+
+At P11 token creation and on migration from P10 to P11, the governance account receives ``updateAdminRoles``, ``pause``, and ``updateMetadata``, plus each mint, burn, or list role whose feature is enabled.
+These are initial assignments, not permanent privileges of the governance account.
+Authorization is based on the transaction sender, not the transaction sponsor.
+
+The P11 GetTokenAuthorizations query returns the Token ID separately from the following CBOR map::
+
+    token-authorizations = {
+        "updateAdminRoles": role-authorizations,
+        "pause": role-authorizations,
+        "updateMetadata": role-authorizations,
+        ? "mint": role-authorizations,
+        ? "burn": role-authorizations,
+        ? "updateAllowList": role-authorizations,
+        ? "updateDenyList": role-authorizations
+    }
+    role-authorizations = { "accounts": [ * tagged-account-address ] }
+
+An omitted role is unsupported. A supported role with no assignees has an empty ``accounts`` array.
+This query is unavailable for P9 and P10 blocks.
+
 .. _CIS-7-Transactions:
 
 Transactions
 ------------
 
-A Token Update transaction identifies a PLT by its Token ID and carries a CBOR-encoded payload that consists of a list of token operations (``token-update-transaction``).
+A scoped Token Update transaction identifies a PLT by its Token ID and carries a CBOR-encoded payload that consists of a list of token operations (``token-update-transaction``).
+P11 also supports unscoped updates, which carry Token IDs inside individual operations and can include lock operations.
 The Token Module MUST execute the token operations in sequence.
 If any of the token operations fails, the entire transaction SHOULD fail with the reject reason indicating the cause of failure of the first failing operation.
 Energy fees SHOULD be charged for each operation up to and including the first failing operation.
 
-If a Token Update transaction cannot be deserialized, the transaction SHOULD fail with the reject reason ``deserializationFailure``.
-A token amount that does not conform to the :ref:`CIS-7-TokenDecimals` SHOULD be considered a deserialization failure.
+If a scoped Token Update transaction cannot be deserialized, the transaction SHOULD fail with the reject reason ``deserializationFailure``.
 TokenModuleV0 deserializes the transaction in its entirety before executing any of the operations, and thus no charge is levied for any operations if deserialization fails.
+A token amount that does not conform to the :ref:`CIS-7-TokenDecimals` SHOULD be considered a deserialization failure.
+
+Scoped operations
+^^^^^^^^^^^^^^^^^
 
 ::
 
@@ -415,6 +489,8 @@ TokenModuleV0 deserializes the transaction in its entirety before executing any 
         / token-update-list
         / token-pause
         / token-unpause
+        / token-role-update
+        / token-metadata-update
 
 The token operations presented here are those implemented by TokenModuleV0.
 Different Token Module implementations may implement a different set of operations.
@@ -423,7 +499,8 @@ Each token operation MUST consist of a map with a single key that identifies the
 
 The semantics of each token operation SHOULD be the same across all Token Modules which implements it.
 In particular, implementations MUST conform to the schema for the token operations defined in this document.
-An implementation MUST NOT use the operation types ``transfer``, ``mint``, ``burn``, ``addAllowList``, ``removeAllowList``, ``addDenyList``, ``removeDenyList``, ``pause``, or ``unpause`` for any other operation than those defined below.
+An implementation MUST NOT use the operation types defined in this document for any other operation than those defined below.
+In P9 and P10, the P11 role and metadata operations are not supported. They yield module ``deserializationFailure`` without an operation index, even if they decode successfully.
 
 ``transfer``
 ^^^^^^^^^^^^
@@ -455,7 +532,9 @@ The transfer operation MUST fail if any of the following conditions are met:
 - the token has an allow list and the recipient is not on the allow list;
 - the token has a deny list and the sender is on the deny list;
 - the token has a deny list and the recipient is on the deny list; or
-- the sender's balance is insufficient to complete the transfer.
+- the sender's available balance is insufficient to complete the transfer (``tokenBalanceInsufficient``).
+
+Before P11 the entire balance is available. From P11, available balance excludes amounts controlled by locks.
 
 The reject reason SHOULD indicate which condition caused the failure.
 If multiple conditions apply, the reject reason can indicate any of them.
@@ -488,17 +567,17 @@ These operations are considered token-governance operations, and thus are not av
 
 The mint operation MUST fail if any of the following conditions holds:
 
-- the token has a governance account, and the sender account is not the governance account;
+- in P9 and P10, the sender is not the governance account, or from P11, the sender lacks the ``mint`` role (``operationNotPermitted``);
 - the token is paused;
 - the token is not mintable; or
 - minting would cause the total supply of the token to exceed the maximum representable value for the token.
 
 The burn operation MUST fail if any of the following conditions holds:
 
-- the token has a governance account, and the sender account is not the governance account;
+- in P9 and P10, the sender is not the governance account, or from P11, the sender lacks the ``burn`` role (``operationNotPermitted``);
 - the token is paused;
 - the token is not burnable; or
-- the balance of the sender account is less than the specified amount to burn.
+- the sender's available balance is less than the specified amount to burn (``tokenBalanceInsufficient``).
 
 The reject reason SHOULD indicate which condition caused the failure.
 If multiple conditions apply, the reject reason can indicate any of them.
@@ -549,7 +628,7 @@ The list-update operations are considered token-governance operations, and thus 
 
 A list-update operation MUST fail if any of the following conditions holds:
 
-- the token has a governance account, and the sender account is not the governance account;
+- in P9 and P10, the sender is not the governance account, or from P11, the sender lacks the ``updateAllowList`` or ``updateDenyList`` role for the relevant list (``operationNotPermitted``);
 - the token does not implement the relevant list; or
 - the target account does not exist.
 
@@ -565,11 +644,6 @@ If multiple conditions apply, the reject reason can indicate any of them.
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 ::
 
-    ; Suspend any current or future token operations involving
-    ; balance changes. If any transaction submitted includes any such operation
-    ; while the token is in its paused state, the transaction will fail. The
-    ; suspension lasts until the token is unpaused with the corresponding
-    ; `token-unpause` operation.
     token-pause = {
         "pause": {}
     }
@@ -580,18 +654,118 @@ If multiple conditions apply, the reject reason can indicate any of them.
         "unpause": {}
     }
 
-The pause operation sets the token into a global pause state in which no balance-changing operations can be carried out.
-The unpause operations ends the global pause.
+The pause operation sets the token into a global pause state. It blocks transfer, mint and burn, and from P11 also lock sends. It does not block other lock operations or administrative updates.
+The unpause operation ends the global pause.
 
-The pause and unpause operations MUST fail if any of the following conditions holds:
-
-- the token has a governance account, and the sender account is not the governance account.
+In P9 and P10, the sender must be the governance account. From P11, the sender must hold the ``pause`` role. Both operations fail with ``operationNotPermitted`` if the sender lacks the required authority.
 
 Pausing a token that is already paused, or unpausing a token that is not paused, SHOULD NOT be considered grounds for failure.
 Such updates MUST NOT affect whether the token is paused.
 
 The reject reason SHOULD indicate which condition caused the failure.
 If multiple conditions apply, the reject reason can indicate any of them.
+
+``assignAdminRoles`` and ``revokeAdminRoles`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    token-role-update = { "assignAdminRoles": role-update-details }
+                      / { "revokeAdminRoles": role-update-details }
+    role-update-details = { "roles": [ * token-admin-role ], "account": tagged-account-address }
+    token-admin-role = "updateAdminRoles" / "mint" / "burn" / "updateAllowList"
+                     / "updateDenyList" / "pause" / "updateMetadata"
+
+Role updates require ``updateAdminRoles`` and an existing target account, otherwise failing with ``operationNotPermitted`` or ``addressNotFound``, respectively.
+Assigning or revoking a role for a disabled feature fails with ``unsupportedOperation``.
+A sender cannot revoke its own ``updateAdminRoles`` role, even through an account alias (``operationNotPermitted``).
+Assigning roles already held or revoking roles not held is a no-op on role state. Successful operations still emit the corresponding module event.
+
+``updateMetadata`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    token-metadata-update = { "updateMetadata": metadata-url }
+
+Updating metadata requires the ``updateMetadata`` role (``operationNotPermitted`` if missing) and is permitted while paused. The operation replaces the entire metadata reference, including removing the old checksum if no new checksum is supplied. It emits an ``updateMetadata`` Token Module Event.
+
+Unscoped operations (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+An unscoped update is a CBOR array of token and lock operations in execution order::
+
+    unscoped-token-update = [ * (unscoped-token-operation / lock-operation) ]
+
+An unscoped token operation behaves like its scoped counterpart. It retains the single-key outer map, but prefixes the operation name with ``token`` and capitalizes the first letter of the original name. It adds a required ``"token": token-id`` entry directly to the operation details map, alongside any existing entries. For example, ``mint`` becomes::
+
+    { "tokenMint": { "token": token-id, "amount": token-amount } }
+
+Lock operations (P11)
+^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    lock-operation = lock-create / lock-fund / lock-send / lock-release / lock-cancel
+    lock-amount-fields = ("token": token-id, "lock": lock-id, "amount": token-amount, ? "memo": memo)
+
+Funding, sending and releasing require an existing, unexpired lock and an existing token. An insufficient balance rejects with ``tokenBalanceInsufficient``. Creation, funding, release and cancellation are not blocked by token pause or allow/deny lists.
+Of the lock operations, only send records its memo in an event.
+
+``lockCreate`` (P11)
+^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    lock-create = { "lockCreate": lock-create-config }
+
+Any sender may create a lock. All listed accounts and tokens must exist. Missing accounts fail with ``InvalidAccountReference`` and missing tokens with ``NonExistentTokenId``.
+Empty holders or tokens, an empty capability list in an explicit role entry, and unsupported capability names (including explicit ``fund``) fail with ``SerializationFailure``.
+Accounts and tokens are normalized; repeated assignments for an account are combined. If the normalized recipient, role-account, or token list exceeds 65,535 entries, creation fails with ``SerializationFailure``.
+
+An expiry is passed only when the execution timestamp is strictly later than the expiry; equality is not expired. Creation with a passed expiry fails with ``LockExpired``.
+The maximum duration is the chain parameter ``maxLockDuration``: expiry in milliseconds minus execution time in milliseconds must not exceed it. Exceeding it, or an expiry that cannot be converted to milliseconds, fails with ``LockDurationTooLong``.
+
+``lockFund`` (P11)
+^^^^^^^^^^^^^^^^^^
+
+::
+
+    lock-fund = { "lockFund": { lock-amount-fields } }
+
+Funding requires the sender to be a holder (implicit ``fund``) and the token to be in the lock's token list. It moves the sender's available funds under the lock without changing ownership. ``availableBalance`` in an insufficient-balance reject is the sender's available balance outside all locks.
+
+``lockSend`` (P11)
+^^^^^^^^^^^^^^^^^^
+
+::
+
+    lock-send = { "lockSend": { lock-amount-fields, "source": tagged-account-address,
+                               "recipient": tagged-account-address } }
+
+Sending requires the sender to have ``send``. The source and recipient must exist, otherwise the operation fails with ``InvalidAccountReference``. It takes funds from the source's balance under the specified lock and credits the recipient's available balance, transferring ownership. The recipient must be permitted by the lock; pause and allow/deny-list checks apply as in a transfer from the source to the recipient, not from the transaction sender.
+
+``lockRelease`` (P11)
+^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    lock-release = { "lockRelease": { lock-amount-fields, "source": tagged-account-address } }
+
+Releasing requires the sender to have ``release``. A missing source account fails with ``InvalidAccountReference``. Releasing makes the specified locked funds available to their owner without transferring ownership.
+
+Send and release operate on the specified locked balance. ``availableBalance`` in an insufficient-balance reject is the source balance under that lock for that token; other locked or available funds do not count.
+
+``lockCancel`` (P11)
+^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    lock-cancel = { "lockCancel": { "lock": lock-id, ? "memo": memo } }
+
+Cancellation requires ``cancel`` while the lock is unexpired. Once expired, any sender may cancel it if it still exists. Cancellation releases all remaining balances to their respective owners and deletes the lock.
+
+The protocol can also remove expired locks during block cleanup, releasing their balances and deleting them as in explicit cancellation. Cleanup considers locks in expiry order and is subject to block limits, so expiry does not guarantee immediate removal or make the balance immediately available.
 
 Forward Compatibility
 ^^^^^^^^^^^^^^^^^^^^^
@@ -665,11 +839,10 @@ The values can be of various types:
 - ``map-0``: A map of simple keys to simple values.
 
 
-Token Kernel Events
--------------------
+Protocol Events
+---------------
 
-Token Kernel events are emitted by the Token Kernel as a consequence of transaction execution.
-These events are emitted whenever the Token Module invokes the Token Kernel to perform a balance-changing update, or when the PLT is first initialized.
+Protocol-defined events are emitted as a consequence of transaction execution.
 
 TokenTransfer
 ^^^^^^^^^^^^^
@@ -693,7 +866,27 @@ TokenCreated
 ^^^^^^^^^^^^
 
 The TokenCreated event occurs when a new PLT is created.
-It indicates the :ref:`CIS-7-TokenID`, the :ref:`CIS-7-TokenModuleHash`, the :ref:`CIS-7-TokenDecimals`, and the `initialization parameters <CIS-7-InitializationParameters>`_.
+It indicates the :ref:`CIS-7-TokenID`, the :ref:`CIS-7-TokenModuleHash`, the :ref:`CIS-7-TokenDecimals`, and the CBOR :ref:`initialization parameters<CIS-7-InitializationParameters>`.
+
+LockCreated (P11)
+^^^^^^^^^^^^^^^^^
+
+The LockCreated event records the new lock ID and the CBOR :ref:`output configuration<CIS-7-LockConfiguration>`.
+
+LockAmount (P11)
+^^^^^^^^^^^^^^^^
+
+The LockAmount event records the holder, lock ID, Token ID and amount moved under the lock by funding.
+
+UnlockAmount (P11)
+^^^^^^^^^^^^^^^^^^
+
+The UnlockAmount event records the holder, lock ID, Token ID and amount removed from the locked balance. A release emits this event alone. A lock send emits it first, then ``TokenTransfer`` with the source, recipient, Token ID, amount and optional memo.
+
+LockDestroyed (P11)
+^^^^^^^^^^^^^^^^^^^
+
+The LockDestroyed event records the deleted lock ID. Explicit cancellation emits one ``UnlockAmount`` per remaining positive holder/token balance, then ``LockDestroyed``. Automatic cleanup records the same fields in the same order as special block outcomes, not as events of a user transaction.
 
 .. _CIS-7-TokenModuleEvents:
 
@@ -701,10 +894,11 @@ Token Module Events
 -------------------
 
 The Token Module may emit Token Module Events as a consequence of transaction execution.
-These events are in addition to the `Token Kernel Events`, and the semantics is dependent on the Token Module implementation.
+These events are in addition to the `Protocol Events`, and the semantics is dependent on the Token Module implementation.
 
+Each Token Module Event identifies the PLT by its Token ID.
 Each Token Module Event type is designated by a ``TokenEventType``, which is a UTF-8 encoded string of at most 255 bytes.
-Each Token Module Event has a CBOR-encoded event details.
+Each Token Module Event has CBOR-encoded event details.
 The ``TokenEventType`` determines the semantics of the event details, and in particular the schema to which it should conform.
 
 ``addAllowList``
@@ -755,17 +949,96 @@ The ``TokenEventType`` determines the semantics of the event details, and in par
     ; Indicates that the token operations involving balance changes are resumed.
     token-unpause-event = {}
 
-.. _CIS-7-RejectReasons:
+``assignAdminRoles`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Reject Reasons
+This event contains the target account and roles supplied in the successful assignment::
+
+    assign-admin-roles-event = role-update-details
+
+``revokeAdminRoles`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+This event contains the target account and roles supplied in the successful revocation::
+
+    revoke-admin-roles-event = role-update-details
+
+``updateMetadata`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+This event contains the replacement metadata reference directly::
+
+    update-metadata-event = metadata-url
+
+Protocol Reject Reasons
 --------------
 
 The Token Module may reject a transaction for various reasons.
-When a transaction is rejected, the reject reason identifies the PLT, the type of the reject reason (a UTF-8 encoded string of at most 255 bytes), and, optionally, the details of the reject reason (encoded as CBOR).
-
-Then the Token Module rejects a transaction, it produces a "token update transaction failed" reject reason that includes the Token ID, the reject reason type, and (optionally) CBOR-encoded reject reason details.
+When the Token Module rejects a transaction, it produces a ``TokenUpdateTransactionFailed`` reject reason that includes the Token ID, the reject reason type (a UTF-8 encoded string of at most 255 bytes), and optionally CBOR-encoded reject reason details.
 A TokenUpdate transaction may also be rejected for a reason outside of the control of the Token Module.
-In particular "non existent Token ID" and "out of energy" reject reasons are possible.
+In particular, ``NonExistentTokenId``, which carries the unresolved Token ID, and ``OutOfEnergy`` are possible.
+
+Lock operations also reuse module ``tokenBalanceInsufficient`` and ``deserializationFailure`` for balance and decimal mismatches, respectively. A lock send blocked by pause or token list restrictions reuses module ``operationNotPermitted``.
+
+``NonExistentLockId`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The specified lock does not exist. Carries the lock ID.
+
+``LockExpired`` (P11)
+^^^^^^^^^^^^^^^^^^^^^
+
+Creation specified a passed expiry, or a fund, send or release targeted an expired lock. Carries the lock ID.
+
+``LockDurationTooLong`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The requested expiry is too far ahead or cannot be represented in milliseconds. Carries the lock ID.
+
+``LockFundNotAuthorized`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The sender lacks the ``fund`` capability. Carries the lock ID and sender address.
+
+``LockSendNotAuthorized`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The sender lacks the ``send`` capability. Carries the lock ID and sender address.
+
+``LockReleaseNotAuthorized`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The sender lacks the ``release`` capability. Carries the lock ID and sender address.
+
+``LockCancelNotAuthorized`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The sender lacks the ``cancel`` capability for an unexpired lock. Carries the lock ID and sender address.
+
+``LockTokenNotPermitted`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The lock does not permit funding with the specified token. Carries the lock ID and Token ID.
+
+``LockRecipientNotPermitted`` (P11)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The lock does not permit sending to the specified recipient. Carries the lock ID and recipient address.
+
+``InvalidAccountReference``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A referenced account does not exist. Carries the unresolved account address.
+
+``SerializationFailure``
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+An unscoped update could not be decoded, or a normalized lock configuration exceeds its list limits. Carries no details.
+
+.. _CIS-7-RejectReasons:
+
+Token Module Reject Reasons
+---------------------------
 
 As with Token Module Events, the reject reason type determines the semantics of the reject reason details, and in particular the schema to which it should conform.
 The following reject reason types are defined by TokenModuleV0:
@@ -786,12 +1059,11 @@ The following reject reason types are defined by TokenModuleV0:
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ::
 
-    ; "tokenBalanceInsufficient": the balance of tokens on the sender account is insufficient
-    ; to perform the operation.
+    ; "tokenBalanceInsufficient": the balance usable by the operation is insufficient.
     reject-details-token-balance-insufficient = {
         ; The index in the list of operations of the failing operation.
         "index": uint,
-        ; The available balance of the sender.
+        ; The source's available balance, or its balance under the specified lock for send/release.
         "availableBalance": token-amount,
         ; The minimum required balance to perform the operation.
         "requiredBalance": token-amount
@@ -808,6 +1080,7 @@ The following reject reason types are defined by TokenModuleV0:
     }
 
 Note that it is considered a deserialization failure if the transaction contains a :ref:`CIS-7-TokenAmount` that does not conform to the :ref:`CIS-7-TokenDecimals`.
+See :ref:`CIS-7-Transactions` for when the check occurs.
 
 ``unsupportedOperation``
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -879,7 +1152,7 @@ The Token Module state is represented as a CBOR map conforming to the following 
         ; A URL pointing to the token metadata
         ? "metadata": metadata-url,
         ; The governance account of the token
-        ? "governanceAccount": tagged-account-address
+        ? "governanceAccount": tagged-account-address,
         ; Whether the token enforces an allow list.
         ? "allowList": bool,
         ; Whether the token enforces a deny list.
@@ -906,7 +1179,7 @@ The semantics of such non-standard fields are not defined by this specification,
 
 The fields :ref:`name<CIS-7-name>`, :ref:`metadata<CIS-7-metadata>`, :ref:`governanceAccount<CIS-7-governanceAccount>`, :ref:`allowList<CIS-7-allowList>`, :ref:`denyList<CIS-7-denyList>`, :ref:`mintable<CIS-7-mintable>`, and :ref:`burnable<CIS-7-burnable>` have the same semantics as in ``token-initialization-parameters``.
 
-``pause``
+``paused``
 ^^^^^^^^^
 
 Whether the token is currently paused.
@@ -920,7 +1193,8 @@ Account State
 
 The account state represents account-specific information that is maintained by the Token Module.
 It is returned as part of a `GetAccountInfo` query.
-The account state does not include state that is managed by the Token Kernel, such as the Token ID and account balance.
+The account state does not include the Token ID and total account balance, which are returned separately from the CBOR state.
+Total balance includes both available and locked tokens.
 It is represented as a CBOR map conforming to the following schema:
 
 ::
@@ -934,6 +1208,10 @@ It is represented as a CBOR map conforming to the following schema:
         ; This is only present if the token supports a deny list; that is accounts can only
         ; send or receive tokens if they are not on the deny list.
         ? "denyList": bool,
+        ; The locks holding locked amounts for the account.
+        ? "locks": [ + { "lock": lock-id, "amount": token-amount } ],
+        ; The available balance of the token for the account.
+        ? "available": token-amount,
         ; Additional state information may be provided under further text keys, the meaning
         ; of which are not defined in the present specification.
         * text => any
@@ -945,6 +1223,26 @@ The structure supports additional fields for future extensibility.
 A Token Module MAY include non-standard fields (i.e. any fields that are not defined by a standard, and are specific to the module implementation).
 These non-standard fields SHOULD be prefixed with an underscore ("_") to distinguish them as such.
 
+
+P9 and P10 omit ``locks`` and ``available``. In P11, ``locks`` lists each positive balance for this token by lock ID. ``available`` is the total balance minus the sum of those amounts, and is present even when that difference is zero. When there are no positive locked balances, both keys are omitted and the entire total balance is available.
+
+Lock state (protocol version 11)
+--------------------------------
+
+GetLockList returns the IDs of locks present at the selected block, including expired locks not yet removed. The IDs are returned outside CBOR.
+GetLocksByGrantAccount returns lock IDs in lock-list order, with a CBOR :ref:`output configuration<CIS-7-LockConfiguration>` for each. It selects locks for which the account has an effective configured capability, including implicit holder funding. Recipient membership, owning a balance, and the ability of anyone to cancel an expired lock do not determine inclusion. This query does not return balances.
+
+GetLockInfo returns not found for a missing lock, and GetLocksByGrantAccount returns not found for an unresolved account.
+For an existing lock, GetLockInfo returns the following CBOR map::
+
+    lock-info = {
+        "lock": lock-id,
+        "config": lock-config,
+        "funds": [ * { "account": tagged-account-address, "amounts": [ + locked-token-amount ] } ]
+    }
+    locked-token-amount = { "token": token-id, "amount": token-amount }
+
+``funds`` groups the lock's tracked balances by owner account and then by token. It can be empty, including for a new unfunded lock.
 
 Token Metadata Format
 ---------------------
@@ -992,3 +1290,8 @@ To associate a hash with a URL, the JSON value is an object:
   * - ``hash`` (optional)
     - string
     - A SHA256 hash of the URL content encoded as a hex string.
+
+Additions after finalization
+============================
+
+P11 amendment: Added role-based authorization, metadata updates, unscoped operations, and locks, while retaining the P9 and P10 interfaces.
