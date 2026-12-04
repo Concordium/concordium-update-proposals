@@ -1,0 +1,1188 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Concordium DID Method Version 1.1" href="../ID/concordium-did.html" /><link rel="prev" title="CIS-8: External Key Registry" href="cis-8.html" />
+
+    <link rel="shortcut icon" href="../_static/concordium-logo-no-text.svg"/><!-- Generated with Sphinx 8.1.3 and Furo 2024.08.06 -->
+        <title>CIS-8004: Agent Registry - Interoperability Specifications</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=354aac6f" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=302659d7" />
+    <link rel="stylesheet" type="text/css" href="../_static/style.css?v=8806b39e" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">Interoperability Specifications</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/concordium-logo-black.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/concordium-logo-white.svg" alt="Dark Logo"/>
+  </div>
+  
+  <span class="sidebar-brand-text">Interoperability Specifications</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Protocol Updates</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P2.html">Protocol Update 2 - Alpha Centauri 2.0 - Transaction Memos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P3.html">Protocol Update 3 - Alpha Centauri 3.0 - Account Aliases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P4.html">Protocol Update 4 - Sirius - Delegation and new contract state</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P5.html">Protocol Update 5 - Smart contract upgradability, performance improvements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P6.html">Protocol Update 6 - Concordium BFT consensus protocol, changes in Wasm validation and execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P7.html">Protocol Update 7 - Smart contract costs and new queries, stake cooldown changes, disabling shielded transfers, revised block hashing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P8.html">Protocol Update 8 - Suspension of inactive validators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P9.html">Protocol Update 9 - Protocol-Level Tokens</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../updates/P10.html">Protocol Update 10 - Sponsored Transactions</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Standards</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="cis-0.html">CIS-0: Standard Detection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-1.html">CIS-1: Concordium Token Standard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-2.html">CIS-2: Concordium Token Standard 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-3.html">CIS-3: Sponsored Transaction Standard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-4.html">CIS-4: Credential Registry Standard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-5.html">CIS-5: Smart Contract Wallet Standard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-6.html">CIS-6: Track-and-Trace Standard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-7.html">CIS-7: Protocol-level Tokens (PLTs)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cis-8.html">CIS-8: External Key Registry</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">CIS-8004: Agent Registry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ID/concordium-did.html">Concordium DID Method Version 1.1</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/CIS/cis-8004.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="cis-8004-agent-registry">
+<span id="cis-8004"></span><h1>CIS-8004: Agent Registry<a class="headerlink" href="#cis-8004-agent-registry" title="Link to this heading">¶</a></h1>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><th class="stub"><p>Created</p></th>
+<td><p>May 21, 2026</p></td>
+</tr>
+<tr class="row-even"><th class="stub"><p>Draft</p></th>
+<td><p>May 25, 2026</p></td>
+</tr>
+<tr class="row-odd"><th class="stub"><p>Supported versions</p></th>
+<td><div class="line-block">
+<div class="line">Smart contract version 1 or newer</div>
+<div class="line">(Protocol version 4 or newer)</div>
+</div>
+</td>
+</tr>
+<tr class="row-even"><th class="stub"><p>Standard identifier</p></th>
+<td><p><code class="docutils literal notranslate"><span class="pre">CIS-8004</span></code></p></td>
+</tr>
+<tr class="row-odd"><th class="stub"><p>Requires</p></th>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="cis-0.html#cis-0"><span class="std std-ref">CIS-0</span></a></div>
+<div class="line"><a class="reference internal" href="cis-2.html#cis-2"><span class="std std-ref">CIS-2</span></a></div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="abstract">
+<h2>Abstract<a class="headerlink" href="#abstract" title="Link to this heading">¶</a></h2>
+<p>CIS-8004 is the Concordium implementation of <a class="reference external" href="https://eips.ethereum.org/EIPS/eip-8004">ERC-8004 Trustless Agents</a> (Identity Registry).
+It defines a smart contract interface for registering autonomous software agents as <a class="reference internal" href="cis-2.html#cis-2"><span class="std std-ref">CIS-2</span></a> non-fungible tokens on the Concordium blockchain.</p>
+<p>Each agent is minted as a CIS-2 NFT and identified by an <code class="docutils literal notranslate"><span class="pre">AgentTokenId</span></code>.
+A registration may optionally attach an external reference pointing to a CIS-8 cryptographic external-key binding.</p>
+<p>The interface defines the following:</p>
+<ul class="simple">
+<li><p>Data structures for agent records, external references, and agent status.</p></li>
+<li><p>Entrypoints for registering, updating, revoking, and querying agents.</p></li>
+<li><p>Logged events for each mutating operation.</p></li>
+<li><p>Standard rejection error codes.</p></li>
+</ul>
+</section>
+<section id="specification">
+<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">¶</a></h2>
+<p>The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL” in this document are to be interpreted as described in <span class="target" id="index-0"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2119.html"><strong>RFC 2119</strong></a>.</p>
+<section id="general-types-and-serialization">
+<h3>General types and serialization<a class="headerlink" href="#general-types-and-serialization" title="Link to this heading">¶</a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Integers are encoded in little-endian unless stated otherwise.</p>
+</div>
+<section id="string">
+<span id="cis-8004-string"></span><h4><code class="docutils literal notranslate"><span class="pre">String</span></code><a class="headerlink" href="#string" title="Link to this heading">¶</a></h4>
+<p>A variable-length UTF-8 encoded string.</p>
+<p>It is serialized as: 4 bytes for the length (<code class="docutils literal notranslate"><span class="pre">n</span></code>) in little-endian, followed by <code class="docutils literal notranslate"><span class="pre">n</span></code> bytes for the UTF-8 encoding of the string:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>String ::= (n: Byte⁴) (value: Byteⁿ)
+</pre></div>
+</div>
+</section>
+<section id="bytestring">
+<span id="cis-8004-bytestring"></span><h4><code class="docutils literal notranslate"><span class="pre">Bytestring</span></code><a class="headerlink" href="#bytestring" title="Link to this heading">¶</a></h4>
+<p>A variable-length byte array.</p>
+<p>It is serialized as: 4 bytes for the length (<code class="docutils literal notranslate"><span class="pre">n</span></code>) in little-endian, followed by <code class="docutils literal notranslate"><span class="pre">n</span></code> bytes:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Bytestring ::= (n: Byte⁴) (value: Byteⁿ)
+</pre></div>
+</div>
+</section>
+<section id="accountaddress">
+<span id="cis-8004-accountaddress"></span><h4><code class="docutils literal notranslate"><span class="pre">AccountAddress</span></code><a class="headerlink" href="#accountaddress" title="Link to this heading">¶</a></h4>
+<p>An address of a Concordium account.</p>
+<p>It is serialized as 32 bytes:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>AccountAddress ::= (address: Byte³²)
+</pre></div>
+</div>
+</section>
+<section id="contractaddress">
+<span id="cis-8004-contractaddress"></span><h4><code class="docutils literal notranslate"><span class="pre">ContractAddress</span></code><a class="headerlink" href="#contractaddress" title="Link to this heading">¶</a></h4>
+<p>An address of a Concordium smart contract instance.
+It consists of an index and a subindex, both unsigned 64-bit integers.</p>
+<p>It is serialized as: 8 bytes for the index (<code class="docutils literal notranslate"><span class="pre">index</span></code>) followed by 8 bytes for the subindex (<code class="docutils literal notranslate"><span class="pre">subindex</span></code>), both little-endian:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ContractAddress ::= (index: Byte⁸) (subindex: Byte⁸)
+</pre></div>
+</div>
+</section>
+<section id="blockhash">
+<span id="cis-8004-blockhash"></span><h4><code class="docutils literal notranslate"><span class="pre">BlockHash</span></code><a class="headerlink" href="#blockhash" title="Link to this heading">¶</a></h4>
+<p>A 32-byte block hash identifying a Concordium block.
+Used in the <a class="reference internal" href="#cis-8004-setagentwallet-signing"><span class="std std-ref">setAgentWallet signed message</span></a> to prevent cross-network replay.</p>
+<p>It is serialized as 32 bytes:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>BlockHash ::= (hash: Byte³²)
+</pre></div>
+</div>
+</section>
+<section id="timestamp">
+<span id="cis-8004-timestamp"></span><h4><code class="docutils literal notranslate"><span class="pre">Timestamp</span></code><a class="headerlink" href="#timestamp" title="Link to this heading">¶</a></h4>
+<p>A point in time given in milliseconds since Unix epoch, represented as an unsigned 64-bit integer.</p>
+<p>It is serialized as 8 bytes in little-endian:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Timestamp ::= (milliseconds: Byte⁸)
+</pre></div>
+</div>
+</section>
+<section id="agenttokenid">
+<span id="cis-8004-agenttokenid"></span><h4><code class="docutils literal notranslate"><span class="pre">AgentTokenId</span></code><a class="headerlink" href="#agenttokenid" title="Link to this heading">¶</a></h4>
+<p>A token identifier for an agent NFT, using the CIS-2 <code class="docutils literal notranslate"><span class="pre">TokenIdU64</span></code> wire form.</p>
+<p>It is serialized as 1 byte with value 8 (the length prefix), followed by 8 bytes for the token id in little-endian:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>AgentTokenId ::= (8: Byte) (id: Byte⁸)
+</pre></div>
+</div>
+<p>Schema-driven tooling renders an <code class="docutils literal notranslate"><span class="pre">AgentTokenId</span></code> as a 16-character lowercase hex string
+(e.g. <code class="docutils literal notranslate"><span class="pre">&quot;0a00000000000000&quot;</span></code> for token id 10).</p>
+</section>
+<section id="externalkeyid">
+<span id="cis-8004-externalkeyid"></span><h4><code class="docutils literal notranslate"><span class="pre">ExternalKeyId</span></code><a class="headerlink" href="#externalkeyid" title="Link to this heading">¶</a></h4>
+<p>As defined in <a class="reference internal" href="cis-8.html#cis-8"><span class="std std-ref">CIS-8</span></a>.</p>
+</section>
+<section id="externalrefkind">
+<span id="cis-8004-externalrefkind"></span><h4><code class="docutils literal notranslate"><span class="pre">ExternalRefKind</span></code><a class="headerlink" href="#externalrefkind" title="Link to this heading">¶</a></h4>
+<p>Discriminates between supported external reference types.
+Currently the only defined kind is <code class="docutils literal notranslate"><span class="pre">Cis8</span></code>, which carries a <a class="reference internal" href="#cis-8004-externalkeyid"><span class="std std-ref">ExternalKeyId</span></a>.
+Additional kinds may be defined in future revisions of this standard.</p>
+<p>It is serialized as 1 byte with value 0 for <code class="docutils literal notranslate"><span class="pre">Cis8</span></code>, followed by the <a class="reference internal" href="#cis-8004-externalkeyid"><span class="std std-ref">ExternalKeyId</span></a>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ExternalRefKind ::= (0: Byte) (key: ExternalKeyId) // Cis8
+</pre></div>
+</div>
+</section>
+<section id="externalreference">
+<span id="cis-8004-externalreference"></span><h4><code class="docutils literal notranslate"><span class="pre">ExternalReference</span></code><a class="headerlink" href="#externalreference" title="Link to this heading">¶</a></h4>
+<p>A reference to an active entry in a CIS-8 external key registry.
+The <code class="docutils literal notranslate"><span class="pre">contract_address</span></code> field identifies the registry contract instance.
+The <code class="docutils literal notranslate"><span class="pre">kind</span></code> field carries the external reference type and identifier.</p>
+<p>It is serialized as a <a class="reference internal" href="#cis-8004-contractaddress"><span class="std std-ref">ContractAddress</span></a> (<code class="docutils literal notranslate"><span class="pre">contract_address</span></code>) followed by an
+<a class="reference internal" href="#cis-8004-externalrefkind"><span class="std std-ref">ExternalRefKind</span></a> (<code class="docutils literal notranslate"><span class="pre">kind</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ExternalReference ::= (contract_address: ContractAddress) (kind: ExternalRefKind)
+</pre></div>
+</div>
+</section>
+<section id="agentstatus">
+<span id="cis-8004-agentstatus"></span><h4><code class="docutils literal notranslate"><span class="pre">AgentStatus</span></code><a class="headerlink" href="#agentstatus" title="Link to this heading">¶</a></h4>
+<p>The lifecycle status of a registered agent.</p>
+<p>It is serialized as 1 byte with value 0 for <code class="docutils literal notranslate"><span class="pre">Active</span></code> and 1 for <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>AgentStatus ::= (0: Byte) // Active
+             | (1: Byte) // Revoked
+</pre></div>
+</div>
+</section>
+<section id="metadataentry">
+<span id="cis-8004-metadataentry"></span><h4><code class="docutils literal notranslate"><span class="pre">MetadataEntry</span></code><a class="headerlink" href="#metadataentry" title="Link to this heading">¶</a></h4>
+<p>A key-value pair for on-chain metadata associated with an agent.
+The key is a string and the value is an arbitrary byte array.</p>
+<p>It is serialized as a <a class="reference internal" href="#cis-8004-string"><span class="std std-ref">String</span></a> (<code class="docutils literal notranslate"><span class="pre">key</span></code>) followed by a <a class="reference internal" href="#cis-8004-bytestring"><span class="std std-ref">Bytestring</span></a> (<code class="docutils literal notranslate"><span class="pre">value</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>MetadataEntry ::= (key: String) (value: Bytestring)
+</pre></div>
+</div>
+</section>
+<section id="agentview">
+<span id="cis-8004-agentview"></span><h4><code class="docutils literal notranslate"><span class="pre">AgentView</span></code><a class="headerlink" href="#agentview" title="Link to this heading">¶</a></h4>
+<p>The full observable record for a registered agent, as returned by
+<a class="reference internal" href="#cis-8004-functions-agentof"><span class="std std-ref">agentOf</span></a> and
+<a class="reference internal" href="#cis-8004-functions-agentbyexternalreference"><span class="std std-ref">agentByExternalReference</span></a>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">owner_account</span></code> is derived from the CIS-2 ownership state and is not stored in the agent record itself.</p>
+<p>Optional fields are each prefixed by 1 byte: value 0 means absent (no further bytes follow for that field),
+value 1 means present (followed by the field value).</p>
+<p>The following helper types are used:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>OptionalString    ::= (0: Byte) | (1: Byte) (s: String)
+OptionalHash256   ::= (0: Byte) | (1: Byte) (h: Byte³²)
+OptionalExtRef    ::= (0: Byte) | (1: Byte) (r: ExternalReference)
+OptionalAddress   ::= (0: Byte) | (1: Byte) (a: AccountAddress)
+OptionalTimestamp ::= (0: Byte) | (1: Byte) (t: Timestamp)
+</pre></div>
+</div>
+<p>It is serialized as:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>AgentView ::= (token_id: AgentTokenId) (owner_account: AccountAddress)
+              (agent_uri: OptionalString) (metadata_hash: OptionalHash256)
+              (external_reference: OptionalExtRef) (agent_wallet: OptionalAddress)
+              (status: AgentStatus) (registered_at: Timestamp)
+              (revoked_at: OptionalTimestamp) (revocation_reason: OptionalString)
+</pre></div>
+</div>
+</section>
+</section>
+<section id="setagentwallet-signed-message">
+<span id="cis-8004-setagentwallet-signing"></span><h3><code class="docutils literal notranslate"><span class="pre">setAgentWallet</span></code> signed message<a class="headerlink" href="#setagentwallet-signed-message" title="Link to this heading">¶</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">setAgentWallet</span></code> entrypoint requires the new wallet account to prove control by providing a
+Concordium account signature over a canonical signed message.</p>
+<p>The message is a fixed 162-byte sequence constructed as follows.
+The contract MUST derive <code class="docutils literal notranslate"><span class="pre">contract_address</span></code> from its own address and <code class="docutils literal notranslate"><span class="pre">genesis_hash</span></code> from the chain
+metadata; neither value may be supplied as a parameter.
+The <code class="docutils literal notranslate"><span class="pre">owner</span></code> is the current CIS-2 owner of <code class="docutils literal notranslate"><span class="pre">token_id</span></code> at the time of the call.
+The <code class="docutils literal notranslate"><span class="pre">wallet_set_nonce</span></code> is the agent’s current nonce, which the contract increments after each
+successful <code class="docutils literal notranslate"><span class="pre">setAgentWallet</span></code> call and on every CIS-2 transfer of the token; clients MUST read
+the current value from <code class="docutils literal notranslate"><span class="pre">getAgentWalletNonce</span></code> before constructing the message.</p>
+<p>Note that <code class="docutils literal notranslate"><span class="pre">token_id</span></code> is serialized here as a raw 8-byte little-endian unsigned integer,
+not using the length-prefixed <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> wire form.</p>
+<p>It is serialized as the 26 raw ASCII bytes of the domain separation tag <code class="docutils literal notranslate"><span class="pre">CIS-8004/v1/setAgentWallet</span></code>,
+followed by the token id as a raw 8-byte little-endian unsigned integer (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>),
+an <a class="reference internal" href="#cis-8004-accountaddress"><span class="std std-ref">AccountAddress</span></a> (<code class="docutils literal notranslate"><span class="pre">owner</span></code>),
+an <a class="reference internal" href="#cis-8004-accountaddress"><span class="std std-ref">AccountAddress</span></a> (<code class="docutils literal notranslate"><span class="pre">new_wallet</span></code>),
+the wallet-set nonce as a raw 8-byte little-endian unsigned integer (<code class="docutils literal notranslate"><span class="pre">wallet_set_nonce</span></code>),
+a <a class="reference internal" href="#cis-8004-timestamp"><span class="std std-ref">Timestamp</span></a> (<code class="docutils literal notranslate"><span class="pre">deadline</span></code>),
+a <a class="reference internal" href="#cis-8004-contractaddress"><span class="std std-ref">ContractAddress</span></a> (<code class="docutils literal notranslate"><span class="pre">contract_address</span></code>),
+and a <a class="reference internal" href="#cis-8004-blockhash"><span class="std std-ref">BlockHash</span></a> (<code class="docutils literal notranslate"><span class="pre">genesis_hash</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SetAgentWalletSigningData ::= (&quot;CIS-8004/v1/setAgentWallet&quot;: Byte²⁶)
+                               (token_id: Byte⁸)
+                               (owner: AccountAddress)
+                               (new_wallet: AccountAddress)
+                               (wallet_set_nonce: Byte⁸)
+                               (deadline: Timestamp)
+                               (contract_address: ContractAddress)
+                               (genesis_hash: BlockHash)
+</pre></div>
+</div>
+</section>
+<section id="cross-contract-verification">
+<span id="cis-8004-cross-contract-verification"></span><h3>Cross-contract verification<a class="headerlink" href="#cross-contract-verification" title="Link to this heading">¶</a></h3>
+<p>When <a class="reference internal" href="#cis-8004-functions-register"><span class="std std-ref">register</span></a> or
+<a class="reference internal" href="#cis-8004-functions-setexternalreference"><span class="std std-ref">setExternalReference</span></a> is called with a present
+<code class="docutils literal notranslate"><span class="pre">external_reference</span></code>, the contract MUST perform the following steps.</p>
+<ol class="arabic simple">
+<li><p><strong>Validate the registry address.</strong> The <code class="docutils literal notranslate"><span class="pre">external_reference.contract_address</span></code> MUST match
+the configured CIS-8 dependency address.
+A mismatch MUST cause the contract to reject with <code class="docutils literal notranslate"><span class="pre">InvalidExternalReference</span></code>.</p></li>
+<li><p><strong>Verify ownership.</strong> Call <code class="docutils literal notranslate"><span class="pre">ownerOfKey</span></code> on the CIS-8 registry with the supplied
+<a class="reference internal" href="#cis-8004-externalkeyid"><span class="std std-ref">ExternalKeyId</span></a>.
+The response MUST be a present <code class="docutils literal notranslate"><span class="pre">Registration</span></code> with <code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">=</span> <span class="pre">Active</span></code> and
+<code class="docutils literal notranslate"><span class="pre">owner</span></code> equal to the transaction sender.
+Any other response MUST cause the contract to reject with <code class="docutils literal notranslate"><span class="pre">InvalidExternalReference</span></code>.</p></li>
+<li><p><strong>Check uniqueness.</strong> No other active agent MUST already hold the same external reference.
+The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">ExternalReferenceTaken</span></code> if a conflict is found.</p></li>
+</ol>
+</section>
+<section id="logged-events">
+<h3>Logged events<a class="headerlink" href="#logged-events" title="Link to this heading">¶</a></h3>
+<p>CIS-8004-specific events use tags 240–245.
+A custom event SHOULD NOT have a first byte colliding with any of the events defined by this specification.
+CIS-2 inherited events are emitted directly as specified in <a class="reference internal" href="cis-2.html#cis-2"><span class="std std-ref">CIS-2</span></a>.</p>
+<section id="registered">
+<span id="cis-8004-events-registered"></span><h4><code class="docutils literal notranslate"><span class="pre">Registered</span></code><a class="headerlink" href="#registered" title="Link to this heading">¶</a></h4>
+<p>A <code class="docutils literal notranslate"><span class="pre">Registered</span></code> event MUST be logged whenever a new agent is successfully registered.</p>
+<p>It is serialized as: first a byte with the value of 240, followed by the
+<a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>), the <a class="reference internal" href="#cis-8004-accountaddress"><span class="std std-ref">AccountAddress</span></a> (<code class="docutils literal notranslate"><span class="pre">owner</span></code>),
+an <code class="docutils literal notranslate"><span class="pre">OptionalString</span></code> (<code class="docutils literal notranslate"><span class="pre">agent_uri</span></code>), an <code class="docutils literal notranslate"><span class="pre">OptionalHash256</span></code> (<code class="docutils literal notranslate"><span class="pre">metadata_hash</span></code>),
+and an <code class="docutils literal notranslate"><span class="pre">OptionalExtRef</span></code> (<code class="docutils literal notranslate"><span class="pre">external_reference</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Registered ::= (240: Byte) (token_id: AgentTokenId) (owner: AccountAddress)
+               (agent_uri: OptionalString) (metadata_hash: OptionalHash256)
+               (external_reference: OptionalExtRef)
+</pre></div>
+</div>
+</section>
+<section id="uriupdated">
+<span id="cis-8004-events-uriupdated"></span><h4><code class="docutils literal notranslate"><span class="pre">URIUpdated</span></code><a class="headerlink" href="#uriupdated" title="Link to this heading">¶</a></h4>
+<p>A <code class="docutils literal notranslate"><span class="pre">URIUpdated</span></code> event MUST be logged whenever the agent URI of an existing agent is updated.</p>
+<p>It is serialized as: first a byte with the value of 241, followed by the
+<a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>), an <code class="docutils literal notranslate"><span class="pre">OptionalString</span></code> (<code class="docutils literal notranslate"><span class="pre">agent_uri</span></code>),
+and an <code class="docutils literal notranslate"><span class="pre">OptionalHash256</span></code> (<code class="docutils literal notranslate"><span class="pre">metadata_hash</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>URIUpdated ::= (241: Byte) (token_id: AgentTokenId) (agent_uri: OptionalString)
+               (metadata_hash: OptionalHash256)
+</pre></div>
+</div>
+</section>
+<section id="externalreferenceset">
+<span id="cis-8004-events-externalreferenceset"></span><h4><code class="docutils literal notranslate"><span class="pre">ExternalReferenceSet</span></code><a class="headerlink" href="#externalreferenceset" title="Link to this heading">¶</a></h4>
+<p>An <code class="docutils literal notranslate"><span class="pre">ExternalReferenceSet</span></code> event MUST be logged whenever the external reference of an agent is
+set, updated, or cleared.
+This includes both explicit <a class="reference internal" href="#cis-8004-functions-setexternalreference"><span class="std std-ref">setExternalReference</span></a>
+calls, transfer-induced clears, and revoke-induced clears.</p>
+<p>It is serialized as: first a byte with the value of 242, followed by the
+<a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) and an <code class="docutils literal notranslate"><span class="pre">OptionalExtRef</span></code> (<code class="docutils literal notranslate"><span class="pre">external_reference</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ExternalReferenceSet ::= (242: Byte) (token_id: AgentTokenId)
+                          (external_reference: OptionalExtRef)
+</pre></div>
+</div>
+</section>
+<section id="metadataset">
+<span id="cis-8004-events-metadataset"></span><h4><code class="docutils literal notranslate"><span class="pre">MetadataSet</span></code><a class="headerlink" href="#metadataset" title="Link to this heading">¶</a></h4>
+<p>A <code class="docutils literal notranslate"><span class="pre">MetadataSet</span></code> event MUST be logged whenever an on-chain metadata value is set or updated.</p>
+<p>It is serialized as: first a byte with the value of 243, followed by the
+<a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>), a <a class="reference internal" href="#cis-8004-string"><span class="std std-ref">String</span></a> (<code class="docutils literal notranslate"><span class="pre">key</span></code>),
+and a <a class="reference internal" href="#cis-8004-bytestring"><span class="std std-ref">Bytestring</span></a> (<code class="docutils literal notranslate"><span class="pre">value</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>MetadataSet ::= (243: Byte) (token_id: AgentTokenId) (key: String) (value: Bytestring)
+</pre></div>
+</div>
+</section>
+<section id="revoked">
+<span id="cis-8004-events-revoked"></span><h4><code class="docutils literal notranslate"><span class="pre">Revoked</span></code><a class="headerlink" href="#revoked" title="Link to this heading">¶</a></h4>
+<p>A <code class="docutils literal notranslate"><span class="pre">Revoked</span></code> event MUST be logged whenever an agent is revoked.</p>
+<p>It is serialized as: first a byte with the value of 244, followed by the
+<a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>), the <a class="reference internal" href="#cis-8004-accountaddress"><span class="std std-ref">AccountAddress</span></a> (<code class="docutils literal notranslate"><span class="pre">owner</span></code>),
+and an <code class="docutils literal notranslate"><span class="pre">OptionalString</span></code> (<code class="docutils literal notranslate"><span class="pre">reason</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Revoked ::= (244: Byte) (token_id: AgentTokenId) (owner: AccountAddress)
+            (reason: OptionalString)
+</pre></div>
+</div>
+</section>
+<section id="agentwalletset">
+<span id="cis-8004-events-agentwalletset"></span><h4><code class="docutils literal notranslate"><span class="pre">AgentWalletSet</span></code><a class="headerlink" href="#agentwalletset" title="Link to this heading">¶</a></h4>
+<p>An <code class="docutils literal notranslate"><span class="pre">AgentWalletSet</span></code> event MUST be logged whenever the agent wallet is set, updated, or cleared.
+This includes both explicit <a class="reference internal" href="#cis-8004-functions-setagentwallet"><span class="std std-ref">setAgentWallet</span></a> calls and
+transfer-induced resets.</p>
+<p>It is serialized as: first a byte with the value of 245, followed by the
+<a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) and an <code class="docutils literal notranslate"><span class="pre">OptionalAddress</span></code> (<code class="docutils literal notranslate"><span class="pre">new_wallet</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>AgentWalletSet ::= (245: Byte) (token_id: AgentTokenId) (new_wallet: OptionalAddress)
+</pre></div>
+</div>
+</section>
+</section>
+<section id="contract-functions">
+<span id="cis-8004-functions"></span><h3>Contract functions<a class="headerlink" href="#contract-functions" title="Link to this heading">¶</a></h3>
+<p>A smart contract implementing this standard MUST export the following functions:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#cis-8004-functions-register"><span class="std std-ref">register</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-setagenturi"><span class="std std-ref">setAgentURI</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-setexternalreference"><span class="std std-ref">setExternalReference</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-setagentwallet"><span class="std std-ref">setAgentWallet</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-getagentwallet"><span class="std std-ref">getAgentWallet</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-getagentwalletnonce"><span class="std std-ref">getAgentWalletNonce</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-setmetadata"><span class="std std-ref">setMetadata</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-getmetadata"><span class="std std-ref">getMetadata</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-agentof"><span class="std std-ref">agentOf</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-agentbyexternalreference"><span class="std std-ref">agentByExternalReference</span></a></p></li>
+<li><p><a class="reference internal" href="#cis-8004-functions-revoke"><span class="std std-ref">revoke</span></a></p></li>
+</ul>
+<p>A contract implementing this standard MUST also export the complete <a class="reference internal" href="cis-0.html#cis-0"><span class="std std-ref">CIS-0</span></a> interface
+(<code class="docutils literal notranslate"><span class="pre">supports</span></code>) and the complete <a class="reference internal" href="cis-2.html#cis-2"><span class="std std-ref">CIS-2</span></a> interface
+(<code class="docutils literal notranslate"><span class="pre">transfer</span></code>, <code class="docutils literal notranslate"><span class="pre">balanceOf</span></code>, <code class="docutils literal notranslate"><span class="pre">operatorOf</span></code>, <code class="docutils literal notranslate"><span class="pre">updateOperator</span></code>, <code class="docutils literal notranslate"><span class="pre">tokenMetadata</span></code>).</p>
+<section id="register">
+<span id="cis-8004-functions-register"></span><h4><code class="docutils literal notranslate"><span class="pre">register</span></code><a class="headerlink" href="#register" title="Link to this heading">¶</a></h4>
+<p>Mint a new agent NFT and optionally attach a URI, a metadata hash, an external reference,
+and initial on-chain metadata.
+The sender MUST be an account; contract callers MUST be rejected with <code class="docutils literal notranslate"><span class="pre">Unauthorized</span></code>.</p>
+<section id="parameter">
+<h5>Parameter<a class="headerlink" href="#parameter" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of an <code class="docutils literal notranslate"><span class="pre">OptionalString</span></code> (<code class="docutils literal notranslate"><span class="pre">agent_uri</span></code>), an <code class="docutils literal notranslate"><span class="pre">OptionalHash256</span></code>
+(<code class="docutils literal notranslate"><span class="pre">metadata_hash</span></code>), an <code class="docutils literal notranslate"><span class="pre">OptionalExtRef</span></code> (<code class="docutils literal notranslate"><span class="pre">external_reference</span></code>), a 4-byte little-endian
+count (<code class="docutils literal notranslate"><span class="pre">m</span></code>) of initial metadata entries, and then <code class="docutils literal notranslate"><span class="pre">m</span></code> <a class="reference internal" href="#cis-8004-metadataentry"><span class="std std-ref">MetadataEntry</span></a>
+records (<code class="docutils literal notranslate"><span class="pre">initial_metadata</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>RegisterParam ::= (agent_uri: OptionalString) (metadata_hash: OptionalHash256)
+                  (external_reference: OptionalExtRef)
+                  (m: Byte⁴) (initial_metadata: MetadataEntryᵐ)
+</pre></div>
+</div>
+</section>
+<section id="requirements">
+<h5>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">agent_uri</span></code>, if present, MUST NOT exceed 4096 bytes.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">external_reference</span></code> is present, the contract MUST perform
+<a class="reference internal" href="#cis-8004-cross-contract-verification"><span class="std std-ref">cross-contract verification</span></a>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">initial_metadata</span></code> MUST NOT contain the reserved key <code class="docutils literal notranslate"><span class="pre">agentWallet</span></code>;
+the contract MUST reject with <code class="docutils literal notranslate"><span class="pre">ReservedKey</span></code> if it does.</p></li>
+<li><p>On success the contract MUST mint a new CIS-2 NFT to the sender, emit
+<a class="reference internal" href="#cis-8004-events-registered"><span class="std std-ref">Registered</span></a>, and emit
+<a class="reference internal" href="#cis-8004-events-agentwalletset"><span class="std std-ref">AgentWalletSet</span></a> with <code class="docutils literal notranslate"><span class="pre">new_wallet</span></code> set to the sender’s
+address.</p></li>
+</ul>
+</section>
+</section>
+<section id="setagenturi">
+<span id="cis-8004-functions-setagenturi"></span><h4><code class="docutils literal notranslate"><span class="pre">setAgentURI</span></code><a class="headerlink" href="#setagenturi" title="Link to this heading">¶</a></h4>
+<p>Update the agent URI and metadata hash for an existing agent.
+The caller MUST be the current CIS-2 owner of the token.
+Either field may be set to absent to clear its current value.</p>
+<section id="id1">
+<h5>Parameter<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of an <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>), an
+<code class="docutils literal notranslate"><span class="pre">OptionalString</span></code> (<code class="docutils literal notranslate"><span class="pre">agent_uri</span></code>), and an <code class="docutils literal notranslate"><span class="pre">OptionalHash256</span></code> (<code class="docutils literal notranslate"><span class="pre">metadata_hash</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SetAgentURIParam ::= (token_id: AgentTokenId) (agent_uri: OptionalString)
+                      (metadata_hash: OptionalHash256)
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<h5>Requirements<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentRevoked</span></code> if the agent’s status is <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">Unauthorized</span></code> if the caller is not the CIS-2 owner.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">agent_uri</span></code>, if present, MUST NOT exceed 4096 bytes.</p></li>
+<li><p>On success the contract MUST set <code class="docutils literal notranslate"><span class="pre">agent_uri</span></code> and <code class="docutils literal notranslate"><span class="pre">metadata_hash</span></code> to the supplied values
+(replacing any previous values, including clearing them if absent) and emit
+<a class="reference internal" href="#cis-8004-events-uriupdated"><span class="std std-ref">URIUpdated</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="setexternalreference">
+<span id="cis-8004-functions-setexternalreference"></span><h4><code class="docutils literal notranslate"><span class="pre">setExternalReference</span></code><a class="headerlink" href="#setexternalreference" title="Link to this heading">¶</a></h4>
+<p>Set or update the external reference for an existing agent.
+The caller MUST be the current CIS-2 owner of the token.
+Supplying an absent <code class="docutils literal notranslate"><span class="pre">external_reference</span></code> clears any existing reference.</p>
+<section id="id3">
+<h5>Parameter<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of an <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) and an
+<code class="docutils literal notranslate"><span class="pre">OptionalExtRef</span></code> (<code class="docutils literal notranslate"><span class="pre">external_reference</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SetExternalReferenceParam ::= (token_id: AgentTokenId)
+                               (external_reference: OptionalExtRef)
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h5>Requirements<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentRevoked</span></code> if the agent’s status is <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">Unauthorized</span></code> if the caller is not the CIS-2 owner.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">external_reference</span></code> is present, the contract MUST perform
+<a class="reference internal" href="#cis-8004-cross-contract-verification"><span class="std std-ref">cross-contract verification</span></a>.</p></li>
+<li><p>On success the contract MUST emit
+<a class="reference internal" href="#cis-8004-events-externalreferenceset"><span class="std std-ref">ExternalReferenceSet</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="setagentwallet">
+<span id="cis-8004-functions-setagentwallet"></span><h4><code class="docutils literal notranslate"><span class="pre">setAgentWallet</span></code><a class="headerlink" href="#setagentwallet" title="Link to this heading">¶</a></h4>
+<p>Change the payment address associated with an agent.
+The caller MUST be the current CIS-2 owner of the token.
+The new wallet MUST prove control by providing a Concordium account signature over the
+<a class="reference internal" href="#cis-8004-setagentwallet-signing"><span class="std std-ref">setAgentWallet signed message</span></a>.</p>
+<section id="id5">
+<h5>Parameter<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of an <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>), an
+<a class="reference internal" href="#cis-8004-accountaddress"><span class="std std-ref">AccountAddress</span></a> (<code class="docutils literal notranslate"><span class="pre">new_wallet</span></code>), a <a class="reference internal" href="#cis-8004-timestamp"><span class="std std-ref">Timestamp</span></a> (<code class="docutils literal notranslate"><span class="pre">deadline</span></code>),
+and the serialized Concordium account signature of <code class="docutils literal notranslate"><span class="pre">new_wallet</span></code> over the canonical signed
+message (<code class="docutils literal notranslate"><span class="pre">signature</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SetAgentWalletParam ::= (token_id: AgentTokenId) (new_wallet: AccountAddress)
+                         (deadline: Timestamp) (signature: AccountSignature)
+</pre></div>
+</div>
+<p>where <code class="docutils literal notranslate"><span class="pre">AccountSignature</span></code> is the standard Concordium account signature serialization.</p>
+</section>
+<section id="id6">
+<h5>Requirements<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentRevoked</span></code> if the agent’s status is <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">Unauthorized</span></code> if the caller is not the CIS-2 owner.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">InvalidAgentWalletProof</span></code> if <code class="docutils literal notranslate"><span class="pre">deadline</span></code> is in the past or
+outside an implementation-defined accepted validity window.</p></li>
+<li><p>The contract MUST verify the signature against the
+<a class="reference internal" href="#cis-8004-setagentwallet-signing"><span class="std std-ref">setAgentWallet signed message</span></a> using
+<code class="docutils literal notranslate"><span class="pre">new_wallet</span></code>’s account credentials.
+The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">InvalidAgentWalletProof</span></code> if verification fails.</p></li>
+<li><p>On success the contract MUST emit <a class="reference internal" href="#cis-8004-events-agentwalletset"><span class="std std-ref">AgentWalletSet</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="getagentwallet">
+<span id="cis-8004-functions-getagentwallet"></span><h4><code class="docutils literal notranslate"><span class="pre">getAgentWallet</span></code><a class="headerlink" href="#getagentwallet" title="Link to this heading">¶</a></h4>
+<p>Return the current payment address associated with an agent.</p>
+<section id="id7">
+<h5>Parameter<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of the <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) to query:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>GetAgentWalletParam ::= (token_id: AgentTokenId)
+</pre></div>
+</div>
+</section>
+<section id="id8">
+<h5>Requirements<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+</ul>
+</section>
+<section id="response">
+<h5>Response<a class="headerlink" href="#response" title="Link to this heading">¶</a></h5>
+<p>The response is an <code class="docutils literal notranslate"><span class="pre">OptionalAddress</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>GetAgentWalletResponse ::= (0: Byte)                         // wallet not set
+                          | (1: Byte) (wallet: AccountAddress) // current wallet
+</pre></div>
+</div>
+</section>
+</section>
+<section id="getagentwalletnonce">
+<span id="cis-8004-functions-getagentwalletnonce"></span><h4><code class="docutils literal notranslate"><span class="pre">getAgentWalletNonce</span></code><a class="headerlink" href="#getagentwalletnonce" title="Link to this heading">¶</a></h4>
+<p>Return the current wallet-set nonce for an agent.
+Clients MUST read this value before constructing the
+<a class="reference internal" href="#cis-8004-setagentwallet-signing"><span class="std std-ref">setAgentWallet signed message</span></a>.</p>
+<section id="id9">
+<h5>Parameter<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of the <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) to query:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>GetAgentWalletNonceParam ::= (token_id: AgentTokenId)
+</pre></div>
+</div>
+</section>
+<section id="id10">
+<h5>Requirements<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+</ul>
+</section>
+<section id="id11">
+<h5>Response<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h5>
+<p>The response is the current nonce as a raw 8-byte little-endian unsigned integer:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>GetAgentWalletNonceResponse ::= (nonce: Byte⁸)
+</pre></div>
+</div>
+</section>
+</section>
+<section id="setmetadata">
+<span id="cis-8004-functions-setmetadata"></span><h4><code class="docutils literal notranslate"><span class="pre">setMetadata</span></code><a class="headerlink" href="#setmetadata" title="Link to this heading">¶</a></h4>
+<p>Set an on-chain metadata value for an existing agent.
+The caller MUST be the current CIS-2 owner of the token.</p>
+<section id="id12">
+<h5>Parameter<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of an <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>), a
+<a class="reference internal" href="#cis-8004-string"><span class="std std-ref">String</span></a> (<code class="docutils literal notranslate"><span class="pre">key</span></code>), and a <a class="reference internal" href="#cis-8004-bytestring"><span class="std std-ref">Bytestring</span></a> (<code class="docutils literal notranslate"><span class="pre">value</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SetMetadataParam ::= (token_id: AgentTokenId) (key: String) (value: Bytestring)
+</pre></div>
+</div>
+</section>
+<section id="id13">
+<h5>Requirements<a class="headerlink" href="#id13" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentRevoked</span></code> if the agent’s status is <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">Unauthorized</span></code> if the caller is not the CIS-2 owner.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">ReservedKey</span></code> if <code class="docutils literal notranslate"><span class="pre">key</span></code> is <code class="docutils literal notranslate"><span class="pre">agentWallet</span></code>.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">value</span></code> violates implementation-defined limits the contract MUST reject with <code class="docutils literal notranslate"><span class="pre">InvalidMetadata</span></code>.</p></li>
+<li><p>On success the contract MUST emit <a class="reference internal" href="#cis-8004-events-metadataset"><span class="std std-ref">MetadataSet</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="getmetadata">
+<span id="cis-8004-functions-getmetadata"></span><h4><code class="docutils literal notranslate"><span class="pre">getMetadata</span></code><a class="headerlink" href="#getmetadata" title="Link to this heading">¶</a></h4>
+<p>Return the on-chain metadata value for a given agent and key.</p>
+<section id="id14">
+<h5>Parameter<a class="headerlink" href="#id14" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of an <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) and a
+<a class="reference internal" href="#cis-8004-string"><span class="std std-ref">String</span></a> (<code class="docutils literal notranslate"><span class="pre">key</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>GetMetadataParam ::= (token_id: AgentTokenId) (key: String)
+</pre></div>
+</div>
+</section>
+<section id="id15">
+<h5>Response<a class="headerlink" href="#id15" title="Link to this heading">¶</a></h5>
+<p>The response is an <code class="docutils literal notranslate"><span class="pre">OptionalBytestring</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>OptionalBytestring    ::= (0: Byte) | (1: Byte) (v: Bytestring)
+
+GetMetadataResponse   ::= (0: Byte)                     // key not set
+                         | (1: Byte) (value: Bytestring) // current value
+</pre></div>
+</div>
+</section>
+<section id="id16">
+<h5>Requirements<a class="headerlink" href="#id16" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="agentof">
+<span id="cis-8004-functions-agentof"></span><h4><code class="docutils literal notranslate"><span class="pre">agentOf</span></code><a class="headerlink" href="#agentof" title="Link to this heading">¶</a></h4>
+<p>Return the full agent record for a given token id.</p>
+<section id="id17">
+<h5>Parameter<a class="headerlink" href="#id17" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of the <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) to query:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>AgentOfParam ::= (token_id: AgentTokenId)
+</pre></div>
+</div>
+</section>
+<section id="id18">
+<h5>Response<a class="headerlink" href="#id18" title="Link to this heading">¶</a></h5>
+<p>Returns the <a class="reference internal" href="#cis-8004-agentview"><span class="std std-ref">AgentView</span></a> for the agent.
+The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p>
+</section>
+</section>
+<section id="agentbyexternalreference">
+<span id="cis-8004-functions-agentbyexternalreference"></span><h4><code class="docutils literal notranslate"><span class="pre">agentByExternalReference</span></code><a class="headerlink" href="#agentbyexternalreference" title="Link to this heading">¶</a></h4>
+<p>Return the agent record that holds a given external reference.</p>
+<section id="id19">
+<h5>Parameter<a class="headerlink" href="#id19" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of the <a class="reference internal" href="#cis-8004-externalreference"><span class="std std-ref">ExternalReference</span></a> (<code class="docutils literal notranslate"><span class="pre">external_reference</span></code>) to
+resolve:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>AgentByExternalReferenceParam ::= (external_reference: ExternalReference)
+</pre></div>
+</div>
+</section>
+<section id="id20">
+<h5>Response<a class="headerlink" href="#id20" title="Link to this heading">¶</a></h5>
+<p>Returns the <a class="reference internal" href="#cis-8004-agentview"><span class="std std-ref">AgentView</span></a> for the matching agent.
+The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no active agent holds the supplied
+external reference.</p>
+</section>
+</section>
+<section id="revoke">
+<span id="cis-8004-functions-revoke"></span><h4><code class="docutils literal notranslate"><span class="pre">revoke</span></code><a class="headerlink" href="#revoke" title="Link to this heading">¶</a></h4>
+<p>Mark an agent’s status as <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>.
+The caller MUST be the current CIS-2 owner of the token.</p>
+<section id="id21">
+<h5>Parameter<a class="headerlink" href="#id21" title="Link to this heading">¶</a></h5>
+<p>The parameter consists of an <a class="reference internal" href="#cis-8004-agenttokenid"><span class="std std-ref">AgentTokenId</span></a> (<code class="docutils literal notranslate"><span class="pre">token_id</span></code>) and an
+<code class="docutils literal notranslate"><span class="pre">OptionalString</span></code> (<code class="docutils literal notranslate"><span class="pre">reason</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>RevokeParam ::= (token_id: AgentTokenId) (reason: OptionalString)
+</pre></div>
+</div>
+</section>
+<section id="id22">
+<h5>Requirements<a class="headerlink" href="#id22" title="Link to this heading">¶</a></h5>
+<ul class="simple">
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code> if no agent exists for <code class="docutils literal notranslate"><span class="pre">token_id</span></code>.</p></li>
+<li><p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">Unauthorized</span></code> if the caller is not the CIS-2 owner.</p></li>
+<li><p>If the agent is <code class="docutils literal notranslate"><span class="pre">Active</span></code>, the contract MUST mark the agent’s status as <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>, clear the
+<code class="docutils literal notranslate"><span class="pre">external_reference</span></code> if present, and emit <a class="reference internal" href="#cis-8004-events-revoked"><span class="std std-ref">Revoked</span></a>.
+If <code class="docutils literal notranslate"><span class="pre">external_reference</span></code> was present, the contract MUST also emit
+<a class="reference internal" href="#cis-8004-events-externalreferenceset"><span class="std std-ref">ExternalReferenceSet</span></a> with <code class="docutils literal notranslate"><span class="pre">external_reference</span></code>
+absent, before emitting <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>.</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="transfer-semantics">
+<h3>Transfer semantics<a class="headerlink" href="#transfer-semantics" title="Link to this heading">¶</a></h3>
+<p>A CIS-2 transfer of a CIS-8004 agent NFT MUST perform the following additional steps atomically
+with the transfer:</p>
+<ol class="arabic simple">
+<li><p><strong>Clear the external reference.</strong> The agent’s <code class="docutils literal notranslate"><span class="pre">external_reference</span></code> MUST be set to absent.
+The contract MUST emit <a class="reference internal" href="#cis-8004-events-externalreferenceset"><span class="std std-ref">ExternalReferenceSet</span></a> with
+<code class="docutils literal notranslate"><span class="pre">external_reference</span></code> absent.</p></li>
+<li><p><strong>Reset the agent wallet.</strong> The agent’s <code class="docutils literal notranslate"><span class="pre">agent_wallet</span></code> MUST be set to absent.
+The contract MUST emit <a class="reference internal" href="#cis-8004-events-agentwalletset"><span class="std std-ref">AgentWalletSet</span></a> with
+<code class="docutils literal notranslate"><span class="pre">new_wallet</span></code> absent.</p></li>
+</ol>
+<p>All other fields of the agent record (<code class="docutils literal notranslate"><span class="pre">agent_uri</span></code>, <code class="docutils literal notranslate"><span class="pre">metadata_hash</span></code>, <code class="docutils literal notranslate"><span class="pre">on_chain_metadata</span></code>,
+<code class="docutils literal notranslate"><span class="pre">status</span></code>, <code class="docutils literal notranslate"><span class="pre">registered_at</span></code>) are preserved across transfers.</p>
+<p>The new owner MUST call <a class="reference internal" href="#cis-8004-functions-setagentwallet"><span class="std std-ref">setAgentWallet</span></a> to re-establish
+a payment address.</p>
+<p>The transfer amount MUST be exactly one and the <code class="docutils literal notranslate"><span class="pre">to</span></code> field MUST be an account address.
+The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">InvalidTransfer</span></code> if the amount is not one or <code class="docutils literal notranslate"><span class="pre">to</span></code> is a contract
+address.</p>
+<p>The contract MUST reject with <code class="docutils literal notranslate"><span class="pre">AgentRevoked</span></code> if the agent’s status is <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>.</p>
+</section>
+<section id="rejection-errors">
+<span id="cis-8004-errors"></span><h3>Rejection errors<a class="headerlink" href="#rejection-errors" title="Link to this heading">¶</a></h3>
+<p>A smart contract following this specification MUST use the following error codes to reject under
+the described conditions:</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Error code</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AgentNotFound</span></code></p></td>
+<td><p>-7200</p></td>
+<td><p>No agent exists for the supplied <code class="docutils literal notranslate"><span class="pre">token_id</span></code> or <code class="docutils literal notranslate"><span class="pre">external_reference</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Unauthorized</span></code></p></td>
+<td><p>-7201</p></td>
+<td><p>The sender is not authorized for the operation.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AgentRevoked</span></code></p></td>
+<td><p>-7202</p></td>
+<td><p>The agent is <code class="docutils literal notranslate"><span class="pre">Revoked</span></code>; the operation requires <code class="docutils literal notranslate"><span class="pre">Active</span></code> status.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExternalReferenceTaken</span></code></p></td>
+<td><p>-7204</p></td>
+<td><p>An active agent already holds the supplied <code class="docutils literal notranslate"><span class="pre">external_reference</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InvalidExternalReference</span></code></p></td>
+<td><p>-7206</p></td>
+<td><p>The supplied <code class="docutils literal notranslate"><span class="pre">external_reference</span></code> does not resolve to an active CIS-8 entry owned by the
+sender, or the registry address does not match the configured dependency.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InvalidMetadata</span></code></p></td>
+<td><p>-7208</p></td>
+<td><p>The metadata value violates implementation-defined limits or encoding requirements.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ReservedKey</span></code></p></td>
+<td><p>-7211</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">setMetadata</span></code> was called with the reserved key <code class="docutils literal notranslate"><span class="pre">agentWallet</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InvalidAgentWalletProof</span></code></p></td>
+<td><p>-7212</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">setAgentWallet</span></code> signature is malformed or does not verify against <code class="docutils literal notranslate"><span class="pre">new_wallet</span></code>’s
+account credentials, or its <code class="docutils literal notranslate"><span class="pre">deadline</span></code> is outside the accepted validity window.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InvalidTransfer</span></code></p></td>
+<td><p>-7213</p></td>
+<td><p>A <code class="docutils literal notranslate"><span class="pre">transfer</span></code> amount is not one or its <code class="docutils literal notranslate"><span class="pre">to</span></code> field is a contract address.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Rejecting using an error code from the table above MUST only occur in a situation as described
+in the corresponding error description.</p>
+<p>The smart contract implementing this specification MAY introduce custom error codes other than
+the ones specified in the table above.</p>
+</section>
+</section>
+<section id="departures-from-erc-8004">
+<h2>Departures from ERC-8004<a class="headerlink" href="#departures-from-erc-8004" title="Link to this heading">¶</a></h2>
+<p>CIS-8004 departs from <a class="reference external" href="https://eips.ethereum.org/EIPS/eip-8004">ERC-8004 Trustless Agents</a> in the following ways:</p>
+<ol class="arabic simple">
+<li><p><strong>NFT base standard.</strong> ERC-721 is replaced by <a class="reference internal" href="cis-2.html#cis-2"><span class="std std-ref">CIS-2</span></a>.</p></li>
+<li><p><strong>Signature verification.</strong> EIP-712 / ERC-1271 is replaced by Concordium ed25519 account
+signatures verified via the host <code class="docutils literal notranslate"><span class="pre">check_account_signature</span></code> function.</p></li>
+<li><p><strong>Identifier convention.</strong> CAIP-19 canonical form is used:
+<code class="docutils literal notranslate"><span class="pre">ccd:&lt;network&gt;/cis-2:&lt;token_address&gt;</span></code>.</p></li>
+<li><p><strong>External reference.</strong> A new on-chain <code class="docutils literal notranslate"><span class="pre">external_reference</span></code> field links the agent to a
+CIS-8 cryptographic external-key binding.</p></li>
+<li><p><strong>Receive hook.</strong> The CIS-2 receive hook replaces ERC-721 <code class="docutils literal notranslate"><span class="pre">safeTransferFrom</span></code> and
+<code class="docutils literal notranslate"><span class="pre">onERC721Received</span></code>.</p></li>
+<li><p><strong>Native revocation.</strong> A dedicated <code class="docutils literal notranslate"><span class="pre">revoke</span></code> entrypoint is provided.</p></li>
+<li><p><strong>ID-backed accountability.</strong> Owner identity is backed by the Concordium protocol invariant
+that accounts are associated with verified real-world identities.</p></li>
+<li><p><strong>Reputation and Validation Registries.</strong> These are out of scope.</p></li>
+</ol>
+</section>
+<section id="caip-19-resolution">
+<h2>CAIP-19 Resolution<a class="headerlink" href="#caip-19-resolution" title="Link to this heading">¶</a></h2>
+<p>An agent NFT is identified in CAIP-19 notation as:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ccd:&lt;network&gt;/cis-2:&lt;token_address&gt;
+</pre></div>
+</div>
+<p>where <code class="docutils literal notranslate"><span class="pre">token_address</span></code> is the Base58Check encoding of: version byte <code class="docutils literal notranslate"><span class="pre">0x02</span></code>, followed by the
+ULEB128 encoding of the contract index, the ULEB128 encoding of the contract subindex, and the
+8 bytes of the <code class="docutils literal notranslate"><span class="pre">AgentTokenId</span></code> payload (the token id without its length prefix).</p>
+</section>
+<section id="registration-file-schema">
+<h2>Registration File Schema<a class="headerlink" href="#registration-file-schema" title="Link to this heading">¶</a></h2>
+<p>The off-chain JSON document referenced by <code class="docutils literal notranslate"><span class="pre">agent_uri</span></code> MUST conform to the ERC-8004 v2
+registration type with the following CIS-8004 additions and constraints.</p>
+<p>When an <code class="docutils literal notranslate"><span class="pre">externalReference</span></code> is present, the <code class="docutils literal notranslate"><span class="pre">kind.variant</span></code> field MUST be <code class="docutils literal notranslate"><span class="pre">&quot;Cis8&quot;</span></code> and
+the <code class="docutils literal notranslate"><span class="pre">kind.payload</span></code> MUST be a CIS-8 <code class="docutils literal notranslate"><span class="pre">ExternalKeyId</span></code> object.
+Support for additional reference kinds may be added in future revisions of this standard.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">agent_uri</span></code> length limit is 4096 bytes to accommodate small data: URIs.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://eips.ethereum.org/EIPS/eip-8004#registration-v1&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;agent display name&gt;&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;externalReference&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;contract_address&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;CIS-8 contract address&gt;&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;variant&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Cis8&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;payload&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;supportedTrust&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">&quot;concordium-id-backed&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;cis8-ownership-proof&quot;</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../ID/concordium-did.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Concordium DID Method Version 1.1</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="cis-8.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">CIS-8: External Key Registry</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2021, Concordium
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">CIS-8004: Agent Registry</a><ul>
+<li><a class="reference internal" href="#abstract">Abstract</a></li>
+<li><a class="reference internal" href="#specification">Specification</a><ul>
+<li><a class="reference internal" href="#general-types-and-serialization">General types and serialization</a><ul>
+<li><a class="reference internal" href="#string"><code class="docutils literal notranslate"><span class="pre">String</span></code></a></li>
+<li><a class="reference internal" href="#bytestring"><code class="docutils literal notranslate"><span class="pre">Bytestring</span></code></a></li>
+<li><a class="reference internal" href="#accountaddress"><code class="docutils literal notranslate"><span class="pre">AccountAddress</span></code></a></li>
+<li><a class="reference internal" href="#contractaddress"><code class="docutils literal notranslate"><span class="pre">ContractAddress</span></code></a></li>
+<li><a class="reference internal" href="#blockhash"><code class="docutils literal notranslate"><span class="pre">BlockHash</span></code></a></li>
+<li><a class="reference internal" href="#timestamp"><code class="docutils literal notranslate"><span class="pre">Timestamp</span></code></a></li>
+<li><a class="reference internal" href="#agenttokenid"><code class="docutils literal notranslate"><span class="pre">AgentTokenId</span></code></a></li>
+<li><a class="reference internal" href="#externalkeyid"><code class="docutils literal notranslate"><span class="pre">ExternalKeyId</span></code></a></li>
+<li><a class="reference internal" href="#externalrefkind"><code class="docutils literal notranslate"><span class="pre">ExternalRefKind</span></code></a></li>
+<li><a class="reference internal" href="#externalreference"><code class="docutils literal notranslate"><span class="pre">ExternalReference</span></code></a></li>
+<li><a class="reference internal" href="#agentstatus"><code class="docutils literal notranslate"><span class="pre">AgentStatus</span></code></a></li>
+<li><a class="reference internal" href="#metadataentry"><code class="docutils literal notranslate"><span class="pre">MetadataEntry</span></code></a></li>
+<li><a class="reference internal" href="#agentview"><code class="docutils literal notranslate"><span class="pre">AgentView</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#setagentwallet-signed-message"><code class="docutils literal notranslate"><span class="pre">setAgentWallet</span></code> signed message</a></li>
+<li><a class="reference internal" href="#cross-contract-verification">Cross-contract verification</a></li>
+<li><a class="reference internal" href="#logged-events">Logged events</a><ul>
+<li><a class="reference internal" href="#registered"><code class="docutils literal notranslate"><span class="pre">Registered</span></code></a></li>
+<li><a class="reference internal" href="#uriupdated"><code class="docutils literal notranslate"><span class="pre">URIUpdated</span></code></a></li>
+<li><a class="reference internal" href="#externalreferenceset"><code class="docutils literal notranslate"><span class="pre">ExternalReferenceSet</span></code></a></li>
+<li><a class="reference internal" href="#metadataset"><code class="docutils literal notranslate"><span class="pre">MetadataSet</span></code></a></li>
+<li><a class="reference internal" href="#revoked"><code class="docutils literal notranslate"><span class="pre">Revoked</span></code></a></li>
+<li><a class="reference internal" href="#agentwalletset"><code class="docutils literal notranslate"><span class="pre">AgentWalletSet</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#contract-functions">Contract functions</a><ul>
+<li><a class="reference internal" href="#register"><code class="docutils literal notranslate"><span class="pre">register</span></code></a><ul>
+<li><a class="reference internal" href="#parameter">Parameter</a></li>
+<li><a class="reference internal" href="#requirements">Requirements</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#setagenturi"><code class="docutils literal notranslate"><span class="pre">setAgentURI</span></code></a><ul>
+<li><a class="reference internal" href="#id1">Parameter</a></li>
+<li><a class="reference internal" href="#id2">Requirements</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#setexternalreference"><code class="docutils literal notranslate"><span class="pre">setExternalReference</span></code></a><ul>
+<li><a class="reference internal" href="#id3">Parameter</a></li>
+<li><a class="reference internal" href="#id4">Requirements</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#setagentwallet"><code class="docutils literal notranslate"><span class="pre">setAgentWallet</span></code></a><ul>
+<li><a class="reference internal" href="#id5">Parameter</a></li>
+<li><a class="reference internal" href="#id6">Requirements</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#getagentwallet"><code class="docutils literal notranslate"><span class="pre">getAgentWallet</span></code></a><ul>
+<li><a class="reference internal" href="#id7">Parameter</a></li>
+<li><a class="reference internal" href="#id8">Requirements</a></li>
+<li><a class="reference internal" href="#response">Response</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#getagentwalletnonce"><code class="docutils literal notranslate"><span class="pre">getAgentWalletNonce</span></code></a><ul>
+<li><a class="reference internal" href="#id9">Parameter</a></li>
+<li><a class="reference internal" href="#id10">Requirements</a></li>
+<li><a class="reference internal" href="#id11">Response</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#setmetadata"><code class="docutils literal notranslate"><span class="pre">setMetadata</span></code></a><ul>
+<li><a class="reference internal" href="#id12">Parameter</a></li>
+<li><a class="reference internal" href="#id13">Requirements</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#getmetadata"><code class="docutils literal notranslate"><span class="pre">getMetadata</span></code></a><ul>
+<li><a class="reference internal" href="#id14">Parameter</a></li>
+<li><a class="reference internal" href="#id15">Response</a></li>
+<li><a class="reference internal" href="#id16">Requirements</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#agentof"><code class="docutils literal notranslate"><span class="pre">agentOf</span></code></a><ul>
+<li><a class="reference internal" href="#id17">Parameter</a></li>
+<li><a class="reference internal" href="#id18">Response</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#agentbyexternalreference"><code class="docutils literal notranslate"><span class="pre">agentByExternalReference</span></code></a><ul>
+<li><a class="reference internal" href="#id19">Parameter</a></li>
+<li><a class="reference internal" href="#id20">Response</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#revoke"><code class="docutils literal notranslate"><span class="pre">revoke</span></code></a><ul>
+<li><a class="reference internal" href="#id21">Parameter</a></li>
+<li><a class="reference internal" href="#id22">Requirements</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#transfer-semantics">Transfer semantics</a></li>
+<li><a class="reference internal" href="#rejection-errors">Rejection errors</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#departures-from-erc-8004">Departures from ERC-8004</a></li>
+<li><a class="reference internal" href="#caip-19-resolution">CAIP-19 Resolution</a></li>
+<li><a class="reference internal" href="#registration-file-schema">Registration File Schema</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=5fa4622c"></script>
+    </body>
+</html>
