@@ -1,0 +1,25 @@
+                      Protocol update commentary
+
+Protocol Version: 11
+Builds on Protocol Version: 10
+
+Existing token issuers do not need to assign roles before activation. Their
+existing governance accounts receive the roles needed to continue
+administering their tokens. After activation, issuers can assign narrower
+roles to the accounts that perform day-to-day operations.
+
+Wallets should distinguish total and available PLT balances. A holder may
+still own locked tokens but cannot spend them through an ordinary transfer.
+Applications that submit an unscoped token update should treat it as a
+single success or failure, not report partial completion. A rejected update
+can still incur a fee.
+
+Expiry does not guarantee that funds are released in the first block after
+expiry. Automatic cancellation uses only the energy left after transactions
+have executed. If cleanup is deferred, any account can submit a cancellation
+transaction for the expired lock.
+
+Existing scoped token updates remain supported. Before activation, node
+runners need a node version that supports protocol version 11. The node
+switches PLT processing to the Rust implementation at the protocol upgrade
+and migrates existing PLT state as part of that upgrade.
