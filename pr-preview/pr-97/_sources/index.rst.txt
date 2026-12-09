@@ -15,6 +15,7 @@ Concordium Interoperability Specifications
    updates/P8
    updates/P9
    updates/P10
+   updates/P11
 
 .. toctree::
    :maxdepth: 1
