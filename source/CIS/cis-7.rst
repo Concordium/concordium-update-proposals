@@ -4,6 +4,12 @@
 CIS-7: Protocol-level Tokens (PLTs)
 ===================================
 
+.. admonition:: Superseded
+
+   Concordium defines a single protocol-level token (PLT) interface rather than a standard for independently implemented token modules.
+   For the current PLT interface and CBOR schemas, see the `Protocol-level token reference <https://docs.concordium.com/concordium-grpc-api/protocol-level-tokens/index.html>`_.
+   CIS-7 is retained for historical reference.
+
 .. list-table::
    :stub-columns: 1
 
