@@ -7,7 +7,8 @@ Builds on Protocol Version: 10
 
 Protocol version 11 extends protocol-level tokens (PLTs) with administrative
 roles, updatable metadata, and locks. It also allows a single transaction to
-operate on multiple tokens.
+operate on multiple tokens. It also revises the energy cost of two Wasm
+instructions used by smart contracts.
 
                               Background
 
@@ -25,6 +26,11 @@ specified recipient. The
 locked tokens still belong to the holder until sent, but they are not part
 of the holder's available balance. Expiry makes the lock eligible for
 cancellation; it does not by itself return tokens to the available balance.
+
+The Wasm instructions `local.set` and `local.tee` assign values to local
+variables. These assignments can require copying a value, but the prior Wasm
+cost schedule charges no energy for either instruction. Protocol version 11
+charges for both instructions to reflect the work they can require.
 
                                Changes
 
@@ -102,12 +108,18 @@ The following behaviours are changed in protocol version 11:
    The migration adds the `tokenParameters` access structure and initializes
    `maxLockDuration` from the update instruction.
 
+7. The Wasm instructions `local.set` and `local.tee` each cost 1 energy.
+   Other Wasm instruction costs are unchanged.
+
                                Effects
 
 Existing tokens and balances are preserved at activation. Each token's
 existing governance account receives the initial administrative roles
 specified above. No locks exist at activation. Scoped token updates remain
 supported and are subject to the authorization rules of protocol version 11.
+
+At activation, existing version 0 and version 1 smart contract modules are
+recompiled from their stored Wasm using the protocol version 11 cost schedule.
 
                      Protocol update instruction
 
