@@ -27,6 +27,7 @@ The table lists already effective as well as *planned/draft* protocol updates.
 | P8 | Suspension of inactive validators | Feb 24, 2025 | Mar 17, 2025 | [P8.txt](../main/updates/P8.txt) | [P8-commentary.txt](../main/commentary/P8-commentary.txt) | `f12e20b6936a6b1b736e95715e1654b92adb4226ef7601b4183895bee563f9da` | `3acad056779aaa3d55aa43e92ff2cba0addbb08a8add827ea82da5de83f47ca6` | `c5e029410af1ae257a06e95894cc5277bb9a19d12f5730ed24b2f95c922ecd6e` |
 | P9 | Protocol-Level Tokens | Aug 27, 2025 | Sep 23, 2025 | [P9.txt](../main/updates/P9.txt) | [P9-commentary.txt](../main/commentary/P9-commentary.txt) | `1524c737e9d81fe79e4fccfa0b74d11d1cd7d3217b069b4b92f0cb3490d79ba6` | `5bc63168c68fecd2c38bc9b69d9e6e1a76ea25226d307c22ba625e76f1e78868` | `a2bfe4119a98dce867dafa3a49afbf4c0858f26d09838c50cf5aa6a06c86221a` |
 | P10 | Sponsored Transactions | - | - | [P10.txt](../main/updates/P10.txt) | [P10-commentary.txt](../main/commentary/P10-commentary.txt) | `6d84de01ccda394638459daa6b9e374094236d3e2e8fd19a51e7136abe77b06d` | - | - |
+| P11 | Protocol-Level Locks and Role-Based Access Control for Protocol-Level Tokens | - | - | [P11.txt](updates/P11.txt) | [P11-commentary.txt](commentary/P11-commentary.txt) | `81e51e25615fbecdc10936bba0ab82985eecb885726ce5fc1762dc1dd7a37a16` | - | - |
 
 ## Hosted front-end
 
