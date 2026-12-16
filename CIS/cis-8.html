@@ -388,8 +388,9 @@ Encoding is determined by <code class="docutils literal notranslate"><span class
 </section>
 <section id="proof">
 <span id="cis-8-proof"></span><h4><code class="docutils literal notranslate"><span class="pre">Proof</span></code><a class="headerlink" href="#proof" title="Link to this heading">¶</a></h4>
-<p>A cryptographic ownership proof, produced by signing the <a class="reference internal" href="#cis-8-canonicalsignedmessage"><span class="std std-ref">canonical signed message</span></a> with the external key being registered.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">scheme</span></code> field is a proof scheme identifier (e.g., <code class="docutils literal notranslate"><span class="pre">ethereum-personal-sign</span></code>, <code class="docutils literal notranslate"><span class="pre">solana-ed25519</span></code>, <code class="docutils literal notranslate"><span class="pre">cosmos-secp256k1</span></code>, <code class="docutils literal notranslate"><span class="pre">fetch-ai-ed25519</span></code>).
+<p>A cryptographic ownership proof, produced by signing a canonical message with the external key being registered.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">scheme</span></code> field is a <a class="reference internal" href="#cis-8-proofverification"><span class="std std-ref">proof scheme identifier</span></a> (e.g., <code class="docutils literal notranslate"><span class="pre">ethereum-personal-sign</span></code>, <code class="docutils literal notranslate"><span class="pre">solana-ed25519</span></code>, <code class="docutils literal notranslate"><span class="pre">cosmos-secp256k1</span></code>, <code class="docutils literal notranslate"><span class="pre">fetch-ai-ed25519</span></code>, <code class="docutils literal notranslate"><span class="pre">ethereum-personal-sign-text</span></code>).
+The selected scheme determines whether to use the <a class="reference internal" href="#cis-8-canonicalsignedmessage"><span class="std std-ref">binary canonical message</span></a> or the <a class="reference internal" href="#cis-8-textcanonicalsignedmessage"><span class="std std-ref">text canonical message</span></a>.
 The <code class="docutils literal notranslate"><span class="pre">signature</span></code> field contains the signature bytes as produced by that proof scheme.</p>
 <p>It is serialized as a <a class="reference internal" href="#cis-8-string"><span class="std std-ref">String</span></a> (<code class="docutils literal notranslate"><span class="pre">scheme</span></code>) followed by a <a class="reference internal" href="#cis-8-bytestring"><span class="std std-ref">Bytestring</span></a> (<code class="docutils literal notranslate"><span class="pre">signature</span></code>):</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Proof ::= (scheme: String) (signature: Bytestring)
@@ -426,7 +427,8 @@ The <code class="docutils literal notranslate"><span class="pre">signature</span
 </section>
 <section id="canonical-signed-message">
 <span id="cis-8-canonicalsignedmessage"></span><h3>Canonical signed message<a class="headerlink" href="#canonical-signed-message" title="Link to this heading">¶</a></h3>
-<p>The canonical signed message is the message that MUST be signed with the external private key as the ownership proof in a <a class="reference internal" href="#cis-8-functions-registerexternalkey"><span class="std std-ref">registerExternalKey</span></a> call.</p>
+<p>The canonical signed message is the message that MUST be signed with the external private key as the ownership proof in a <a class="reference internal" href="#cis-8-functions-registerexternalkey"><span class="std std-ref">registerExternalKey</span></a> call.
+This section defines the binary format. The text proof schemes instead use the <a class="reference internal" href="#cis-8-textcanonicalsignedmessage"><span class="std std-ref">text canonical message</span></a>.</p>
 <p>The message MUST NOT include a nonce or expiry timestamp.
 Replay protection is provided by the Concordium transaction itself, which is bound to the sender account, a sequential nonce, and an expiry time at the protocol level.
 Cross-contract and cross-network replay is prevented by the inclusion of the <code class="docutils literal notranslate"><span class="pre">contract_address</span></code> and <code class="docutils literal notranslate"><span class="pre">concordium_genesis_hash</span></code> fields.</p>
@@ -442,9 +444,36 @@ Cross-contract and cross-network replay is prevented by the inclusion of the <co
 </pre></div>
 </div>
 </section>
+<section id="text-canonical-message">
+<span id="cis-8-textcanonicalsignedmessage"></span><h3>Text canonical message<a class="headerlink" href="#text-canonical-message" title="Link to this heading">¶</a></h3>
+<p>The text schemes use the following template. Replace each placeholder (including its braces) with the value described below, retaining the angle brackets around the registry address:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Allow the Concordium account below to register ownership of the external key identified by:
+{external_identifier}
+
+Concordium account: {account}
+Concordium network: ccd:{genesis_prefix}
+Registry contract: &lt;{index},{subindex}&gt;
+Key namespace: {namespace}
+Scheme: {scheme}
+</pre></div>
+</div>
+<p>The message MUST use exactly the ASCII bytes of the substituted text, with a single LF (<code class="docutils literal notranslate"><span class="pre">0x0a</span></code>) between consecutive lines, including the blank line shown above.
+There MUST NOT be a trailing LF, a byte order mark, a binary domain prefix, or any other added bytes.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">external_identifier</span></code> is the rendering of the supplied external public key specified by the proof scheme.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">account</span></code> is the submitting account address encoded as Base58Check: prepend the version byte <code class="docutils literal notranslate"><span class="pre">0x01</span></code> to the 32 address bytes, append the first four bytes of SHA-256 applied twice to those versioned bytes, then encode the result using the Bitcoin Base58 alphabet (preserving leading zero bytes as <code class="docutils literal notranslate"><span class="pre">1</span></code> characters).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">genesis_prefix</span></code> is the first 16 bytes of the configured genesis block hash, encoded as 32 lowercase hexadecimal characters without a <code class="docutils literal notranslate"><span class="pre">0x</span></code> prefix. The text does not distinguish networks with the same 16-byte genesis hash prefix.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">index</span></code> and <code class="docutils literal notranslate"><span class="pre">subindex</span></code> are the registry contract instance address components, each encoded in unsigned decimal without leading zeroes (except <code class="docutils literal notranslate"><span class="pre">0</span></code> itself). There are no spaces inside the angle brackets.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">namespace</span></code> is the supplied <code class="docutils literal notranslate"><span class="pre">external_key.namespace</span></code> verbatim. It MUST be 1–64 bytes long, contain only printable ASCII (<code class="docutils literal notranslate"><span class="pre">0x20</span></code> through <code class="docutils literal notranslate"><span class="pre">0x7e</span></code>), and have no leading or trailing spaces. A violation MUST be rejected with <code class="docutils literal notranslate"><span class="pre">MalformedExternalKey</span></code>. These rules are for display safety, not CAIP-2 syntax validation. The text schemes do not prescribe a namespace allowlist or tie a namespace to a particular scheme.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scheme</span></code> is the exact <code class="docutils literal notranslate"><span class="pre">proof.scheme</span></code> identifier.</p></li>
+</ul>
+<p>The text binds the proof to the registry contract instance and has no proof-specific nonce or expiry.
+The Concordium transaction’s nonce and expiry apply to the transaction, not to reuse of the text proof in another transaction with the same signed context, subject to the registration requirements below.</p>
+</section>
 <section id="proof-verification">
-<h3>Proof verification<a class="headerlink" href="#proof-verification" title="Link to this heading">¶</a></h3>
-<p>This section specifies the proof schemes that a conformant CIS-8 contract SHOULD support.
+<span id="cis-8-proofverification"></span><h3>Proof verification<a class="headerlink" href="#proof-verification" title="Link to this heading">¶</a></h3>
+<p>A conformant CIS-8 contract MAY support any of the proof schemes defined in this section.
+For each listed scheme it supports, the contract MUST follow that scheme’s verification rules.
 A contract MUST reject with <code class="docutils literal notranslate"><span class="pre">UnsupportedProofScheme</span></code> for any scheme identifier it does not implement.
 A contract MAY support additional proof schemes beyond those listed here.</p>
 <section id="ethereum-personal-sign">
@@ -486,6 +515,35 @@ in an ADR-036 off-chain envelope, then hash with SHA-256.</p></li>
 <li><p><strong>Public key encoding</strong>: 32 bytes (Fetch.ai uagent ed25519 public key).</p></li>
 <li><p><strong>Signature</strong>: 64 bytes (R || S).</p></li>
 <li><p><strong>Message construction</strong>: Identical to <a class="reference internal" href="#cis-8-proof-solana-ed25519"><span class="std std-ref">solana-ed25519</span></a>.</p></li>
+</ul>
+</section>
+<section id="ethereum-personal-sign-text">
+<span id="cis-8-proof-ethereum-personal-sign-text"></span><h4><code class="docutils literal notranslate"><span class="pre">ethereum-personal-sign-text</span></code><a class="headerlink" href="#ethereum-personal-sign-text" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p><strong>Algorithm</strong>: ECDSA over secp256k1.</p></li>
+<li><p><strong>Public key encoding</strong>: <code class="docutils literal notranslate"><span class="pre">secp256k1-uncompressed</span></code>, a valid 65-byte SEC1 point (<code class="docutils literal notranslate"><span class="pre">0x04</span> <span class="pre">||</span> <span class="pre">X</span> <span class="pre">||</span> <span class="pre">Y</span></code>). Each coordinate is a 32-byte big-endian field element. The point MUST be on the curve and MUST NOT be the point at infinity.</p></li>
+<li><p><strong>External identifier</strong>: Take the final 20 bytes of Keccak-256 of <code class="docutils literal notranslate"><span class="pre">X</span> <span class="pre">||</span> <span class="pre">Y</span></code> (excluding the SEC1 tag) and render them as the <a class="reference external" href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> checksummed Ethereum address, including the <code class="docutils literal notranslate"><span class="pre">0x</span></code> prefix.</p></li>
+<li><p><strong>Message construction</strong>: Let <code class="docutils literal notranslate"><span class="pre">m</span></code> be the <a class="reference internal" href="#cis-8-textcanonicalsignedmessage"><span class="std std-ref">text canonical message</span></a> bytes. The <code class="docutils literal notranslate"><span class="pre">personal_sign</span></code> digest is Keccak-256 of <code class="docutils literal notranslate"><span class="pre">&quot;\x19Ethereum</span> <span class="pre">Signed</span> <span class="pre">Message:\n&quot;</span> <span class="pre">||</span> <span class="pre">ascii(len(m))</span> <span class="pre">||</span> <span class="pre">m</span></code>, where <code class="docutils literal notranslate"><span class="pre">len(m)</span></code> is the byte length rendered in decimal without leading zeroes.</p></li>
+<li><p><strong>Signature</strong>: Exactly 65 bytes (<code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">||</span> <span class="pre">s</span> <span class="pre">||</span> <span class="pre">v</span></code>). Verify the 32-byte big-endian values <code class="docutils literal notranslate"><span class="pre">r</span></code> and <code class="docutils literal notranslate"><span class="pre">s</span></code> against the supplied public key and the digest directly. The verifier MUST reject signatures with <code class="docutils literal notranslate"><span class="pre">s</span></code> greater than half the secp256k1 group order. The final byte <code class="docutils literal notranslate"><span class="pre">v</span></code> MUST be present but is ignored; the verifier does not recover the key from the signature.</p></li>
+</ul>
+</section>
+<section id="solana-ed25519-text">
+<span id="cis-8-proof-solana-ed25519-text"></span><h4><code class="docutils literal notranslate"><span class="pre">solana-ed25519-text</span></code><a class="headerlink" href="#solana-ed25519-text" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p><strong>Algorithm</strong>: Ed25519.</p></li>
+<li><p><strong>Public key encoding</strong>: <code class="docutils literal notranslate"><span class="pre">ed25519</span></code>, a 32-byte public key.</p></li>
+<li><p><strong>External identifier</strong>: Encode the raw public key with the Bitcoin Base58 alphabet, preserving leading zero bytes as <code class="docutils literal notranslate"><span class="pre">1</span></code> characters. Do not add a version byte or checksum.</p></li>
+<li><p><strong>Message construction</strong>: Sign the <a class="reference internal" href="#cis-8-textcanonicalsignedmessage"><span class="std std-ref">text canonical message</span></a> bytes directly, without an additional envelope or prehash.</p></li>
+<li><p><strong>Signature</strong>: Exactly 64 bytes (<code class="docutils literal notranslate"><span class="pre">R</span> <span class="pre">||</span> <span class="pre">S</span></code>). Verify against the supplied public key using Concordium’s Ed25519 verification rules (<a class="reference external" href="https://zips.z.cash/zip-0215">ZIP 215</a>).</p></li>
+</ul>
+</section>
+<section id="fetch-ai-ed25519-text">
+<span id="cis-8-proof-fetch-ai-ed25519-text"></span><h4><code class="docutils literal notranslate"><span class="pre">fetch-ai-ed25519-text</span></code><a class="headerlink" href="#fetch-ai-ed25519-text" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p><strong>Algorithm</strong>: Ed25519.</p></li>
+<li><p><strong>Public key encoding</strong>: <code class="docutils literal notranslate"><span class="pre">ed25519</span></code>, a 32-byte public key.</p></li>
+<li><p><strong>External identifier</strong>: Encode the raw public key as 64 lowercase hexadecimal characters, without a <code class="docutils literal notranslate"><span class="pre">0x</span></code> prefix.</p></li>
+<li><p><strong>Message construction and signature</strong>: As for <a class="reference internal" href="#cis-8-proof-solana-ed25519-text"><span class="std std-ref">solana-ed25519-text</span></a>, using this scheme’s external identifier and scheme name in the <a class="reference internal" href="#cis-8-textcanonicalsignedmessage"><span class="std std-ref">text canonical message</span></a>.</p></li>
 </ul>
 </section>
 </section>
@@ -538,7 +596,7 @@ A custom event SHOULD NOT have a first byte colliding with any of the events def
 <section id="registerexternalkey">
 <span id="cis-8-functions-registerexternalkey"></span><h4><code class="docutils literal notranslate"><span class="pre">registerExternalKey</span></code><a class="headerlink" href="#registerexternalkey" title="Link to this heading">¶</a></h4>
 <p>Register or replace the active owner of an external key with a cryptographic ownership proof.
-The proof MUST be signed with the external private key over the <a class="reference internal" href="#cis-8-canonicalsignedmessage"><span class="std std-ref">canonical signed message</span></a> constructed from the transaction context and the supplied parameters.</p>
+The proof MUST be signed with the external private key over the canonical message selected by <code class="docutils literal notranslate"><span class="pre">proof.scheme</span></code> and constructed from the transaction context and the supplied parameters.</p>
 <p>If an active registration already exists for the supplied external key under a different owner, the previous registration is displaced: the contract MUST emit <code class="docutils literal notranslate"><span class="pre">ExternalKeyRevoked</span></code> for the displaced owner before emitting <code class="docutils literal notranslate"><span class="pre">ExternalKeyRegistered</span></code> for the new owner.</p>
 <section id="parameter">
 <h5>Parameter<a class="headerlink" href="#parameter" title="Link to this heading">¶</a></h5>
@@ -753,11 +811,15 @@ If the value is 1, the full <a class="reference internal" href="#cis-8-registrat
 </ul>
 </li>
 <li><a class="reference internal" href="#canonical-signed-message">Canonical signed message</a></li>
+<li><a class="reference internal" href="#text-canonical-message">Text canonical message</a></li>
 <li><a class="reference internal" href="#proof-verification">Proof verification</a><ul>
 <li><a class="reference internal" href="#ethereum-personal-sign"><code class="docutils literal notranslate"><span class="pre">ethereum-personal-sign</span></code></a></li>
 <li><a class="reference internal" href="#solana-ed25519"><code class="docutils literal notranslate"><span class="pre">solana-ed25519</span></code></a></li>
 <li><a class="reference internal" href="#cosmos-secp256k1"><code class="docutils literal notranslate"><span class="pre">cosmos-secp256k1</span></code></a></li>
 <li><a class="reference internal" href="#fetch-ai-ed25519"><code class="docutils literal notranslate"><span class="pre">fetch-ai-ed25519</span></code></a></li>
+<li><a class="reference internal" href="#ethereum-personal-sign-text"><code class="docutils literal notranslate"><span class="pre">ethereum-personal-sign-text</span></code></a></li>
+<li><a class="reference internal" href="#solana-ed25519-text"><code class="docutils literal notranslate"><span class="pre">solana-ed25519-text</span></code></a></li>
+<li><a class="reference internal" href="#fetch-ai-ed25519-text"><code class="docutils literal notranslate"><span class="pre">fetch-ai-ed25519-text</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#logged-events">Logged events</a><ul>
