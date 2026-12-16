@@ -147,9 +147,10 @@ It is serialized as a :ref:`CIS-8-String` (``namespace``), a :ref:`CIS-8-String`
 ``Proof``
 ^^^^^^^^^
 
-A cryptographic ownership proof, produced by signing the :ref:`canonical signed message<CIS-8-CanonicalSignedMessage>` with the external key being registered.
+A cryptographic ownership proof, produced by signing a canonical message with the external key being registered.
 
-The ``scheme`` field is a proof scheme identifier (e.g., ``ethereum-personal-sign``, ``solana-ed25519``, ``cosmos-secp256k1``, ``fetch-ai-ed25519``).
+The ``scheme`` field is a :ref:`proof scheme identifier<CIS-8-ProofVerification>` (e.g., ``ethereum-personal-sign``, ``solana-ed25519``, ``cosmos-secp256k1``, ``fetch-ai-ed25519``, ``ethereum-personal-sign-text``).
+The selected scheme determines whether to use the :ref:`binary canonical message<CIS-8-CanonicalSignedMessage>` or the :ref:`text canonical message<CIS-8-TextCanonicalSignedMessage>`.
 The ``signature`` field contains the signature bytes as produced by that proof scheme.
 
 It is serialized as a :ref:`CIS-8-String` (``scheme``) followed by a :ref:`CIS-8-Bytestring` (``signature``)::
@@ -199,6 +200,7 @@ Canonical signed message
 ------------------------
 
 The canonical signed message is the message that MUST be signed with the external private key as the ownership proof in a :ref:`registerExternalKey<CIS-8-functions-registerExternalKey>` call.
+This section defines the binary format. The text proof schemes instead use the :ref:`text canonical message<CIS-8-TextCanonicalSignedMessage>`.
 
 The message MUST NOT include a nonce or expiry timestamp.
 Replay protection is provided by the Concordium transaction itself, which is bound to the sender account, a sequential nonce, and an expiry time at the protocol level.
@@ -217,10 +219,43 @@ It is serialized as the 18 raw ASCII bytes of the domain separation tag, followe
                               (proof_scheme: String)
 
 
+.. _CIS-8-TextCanonicalSignedMessage:
+
+Text canonical message
+----------------------
+
+The text schemes use the following template. Replace each placeholder (including its braces) with the value described below, retaining the angle brackets around the registry address::
+
+  Allow the Concordium account below to register ownership of the external key identified by:
+  {external_identifier}
+
+  Concordium account: {account}
+  Concordium network: ccd:{genesis_prefix}
+  Registry contract: <{index},{subindex}>
+  Key namespace: {namespace}
+  Scheme: {scheme}
+
+The message MUST use exactly the ASCII bytes of the substituted text, with a single LF (``0x0a``) between consecutive lines, including the blank line shown above.
+There MUST NOT be a trailing LF, a byte order mark, a binary domain prefix, or any other added bytes.
+
+- ``external_identifier`` is the rendering of the supplied external public key specified by the proof scheme.
+- ``account`` is the submitting account address encoded as Base58Check: prepend the version byte ``0x01`` to the 32 address bytes, append the first four bytes of SHA-256 applied twice to those versioned bytes, then encode the result using the Bitcoin Base58 alphabet (preserving leading zero bytes as ``1`` characters).
+- ``genesis_prefix`` is the first 16 bytes of the configured genesis block hash, encoded as 32 lowercase hexadecimal characters without a ``0x`` prefix. The text does not distinguish networks with the same 16-byte genesis hash prefix.
+- ``index`` and ``subindex`` are the registry contract instance address components, each encoded in unsigned decimal without leading zeroes (except ``0`` itself). There are no spaces inside the angle brackets.
+- ``namespace`` is the supplied ``external_key.namespace`` verbatim. It MUST be 1–64 bytes long, contain only printable ASCII (``0x20`` through ``0x7e``), and have no leading or trailing spaces. A violation MUST be rejected with ``MalformedExternalKey``. These rules are for display safety, not CAIP-2 syntax validation. The text schemes do not prescribe a namespace allowlist or tie a namespace to a particular scheme.
+- ``scheme`` is the exact ``proof.scheme`` identifier.
+
+The text binds the proof to the registry contract instance and has no proof-specific nonce or expiry.
+The Concordium transaction's nonce and expiry apply to the transaction, not to reuse of the text proof in another transaction with the same signed context, subject to the registration requirements below.
+
+
+.. _CIS-8-ProofVerification:
+
 Proof verification
 ------------------
 
-This section specifies the proof schemes that a conformant CIS-8 contract SHOULD support.
+A conformant CIS-8 contract MAY support any of the proof schemes defined in this section.
+For each listed scheme it supports, the contract MUST follow that scheme's verification rules.
 A contract MUST reject with ``UnsupportedProofScheme`` for any scheme identifier it does not implement.
 A contract MAY support additional proof schemes beyond those listed here.
 
@@ -268,6 +303,38 @@ A contract MAY support additional proof schemes beyond those listed here.
 - **Public key encoding**: 32 bytes (Fetch.ai uagent ed25519 public key).
 - **Signature**: 64 bytes (R || S).
 - **Message construction**: Identical to :ref:`solana-ed25519<CIS-8-proof-solana-ed25519>`.
+
+.. _CIS-8-proof-ethereum-personal-sign-text:
+
+``ethereum-personal-sign-text``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- **Algorithm**: ECDSA over secp256k1.
+- **Public key encoding**: ``secp256k1-uncompressed``, a valid 65-byte SEC1 point (``0x04 || X || Y``). Each coordinate is a 32-byte big-endian field element. The point MUST be on the curve and MUST NOT be the point at infinity.
+- **External identifier**: Take the final 20 bytes of Keccak-256 of ``X || Y`` (excluding the SEC1 tag) and render them as the `EIP-55 <https://eips.ethereum.org/EIPS/eip-55>`__ checksummed Ethereum address, including the ``0x`` prefix.
+- **Message construction**: Let ``m`` be the :ref:`text canonical message<CIS-8-TextCanonicalSignedMessage>` bytes. The ``personal_sign`` digest is Keccak-256 of ``"\x19Ethereum Signed Message:\n" || ascii(len(m)) || m``, where ``len(m)`` is the byte length rendered in decimal without leading zeroes.
+- **Signature**: Exactly 65 bytes (``r || s || v``). Verify the 32-byte big-endian values ``r`` and ``s`` against the supplied public key and the digest directly. The verifier MUST reject signatures with ``s`` greater than half the secp256k1 group order. The final byte ``v`` MUST be present but is ignored; the verifier does not recover the key from the signature.
+
+.. _CIS-8-proof-solana-ed25519-text:
+
+``solana-ed25519-text``
+^^^^^^^^^^^^^^^^^^^^^^^
+
+- **Algorithm**: Ed25519.
+- **Public key encoding**: ``ed25519``, a 32-byte public key.
+- **External identifier**: Encode the raw public key with the Bitcoin Base58 alphabet, preserving leading zero bytes as ``1`` characters. Do not add a version byte or checksum.
+- **Message construction**: Sign the :ref:`text canonical message<CIS-8-TextCanonicalSignedMessage>` bytes directly, without an additional envelope or prehash.
+- **Signature**: Exactly 64 bytes (``R || S``). Verify against the supplied public key using Concordium's Ed25519 verification rules (`ZIP 215 <https://zips.z.cash/zip-0215>`__).
+
+.. _CIS-8-proof-fetch-ai-ed25519-text:
+
+``fetch-ai-ed25519-text``
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- **Algorithm**: Ed25519.
+- **Public key encoding**: ``ed25519``, a 32-byte public key.
+- **External identifier**: Encode the raw public key as 64 lowercase hexadecimal characters, without a ``0x`` prefix.
+- **Message construction and signature**: As for :ref:`solana-ed25519-text<CIS-8-proof-solana-ed25519-text>`, using this scheme's external identifier and scheme name in the :ref:`text canonical message<CIS-8-TextCanonicalSignedMessage>`.
 
 Logged events
 -------------
@@ -339,7 +406,7 @@ As specified in :ref:`CIS-0<CIS-0>`.
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 Register or replace the active owner of an external key with a cryptographic ownership proof.
-The proof MUST be signed with the external private key over the :ref:`canonical signed message<CIS-8-CanonicalSignedMessage>` constructed from the transaction context and the supplied parameters.
+The proof MUST be signed with the external private key over the canonical message selected by ``proof.scheme`` and constructed from the transaction context and the supplied parameters.
 
 If an active registration already exists for the supplied external key under a different owner, the previous registration is displaced: the contract MUST emit ``ExternalKeyRevoked`` for the displaced owner before emitting ``ExternalKeyRegistered`` for the new owner.
 
