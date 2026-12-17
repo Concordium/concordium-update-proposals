@@ -31,3 +31,4 @@ Concordium Interoperability Specifications
    CIS/cis-8
    CIS/cis-8004
    ID/concordium-did.rst
+   ID/origin-id-recovery-authority.rst
