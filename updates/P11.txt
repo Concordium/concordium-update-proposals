@@ -6,9 +6,10 @@ Builds on Protocol Version: 10
                                Abstract
 
 Protocol version 11 extends protocol-level tokens (PLTs) with administrative
-roles, updatable metadata, and locks. It also allows a single transaction to
-operate on multiple tokens. It also revises the energy cost of two Wasm
-instructions used by smart contracts.
+roles, updatable metadata, and locks, and allows a single transaction to
+operate on multiple tokens. It also disables deployment of version 0 smart
+contract modules and initialization of new version 0 contract instances, and
+revises the energy cost of two Wasm instructions.
 
                               Background
 
@@ -111,6 +112,13 @@ The following behaviours are changed in protocol version 11:
 7. The Wasm instructions `local.set` and `local.tee` each cost 1 energy.
    Other Wasm instruction costs are unchanged.
 
+8. `DeployModule` transactions for version 0 modules are rejected and incur
+   only the account transaction base cost. `InitContract` transactions
+   referencing an existing version 0 module are rejected without running the
+   init entrypoint. When the version check is reached, the transaction has
+   incurred the account transaction base cost, 300 energy for initialization,
+   and the normal module lookup cost.
+
                                Effects
 
 Existing tokens and balances are preserved at activation. Each token's
@@ -118,8 +126,10 @@ existing governance account receives the initial administrative roles
 specified above. No locks exist at activation. Scoped token updates remain
 supported and are subject to the authorization rules of protocol version 11.
 
-At activation, existing version 0 and version 1 smart contract modules are
-recompiled from their stored Wasm using the protocol version 11 cost schedule.
+Existing version 0 contract instances are preserved at activation and remain
+callable. At activation, existing version 0 and version 1 smart contract
+modules are recompiled from their stored Wasm using the protocol version 11
+cost schedule.
 
                      Protocol update instruction
 
